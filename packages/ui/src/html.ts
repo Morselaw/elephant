@@ -329,13 +329,16 @@ export function renderUiHtml(vaultDir: string): string {
       50% { transform: translateY(-3px); }
     }
 
-    /* 3-Card Benefits Strip */
+    /* 4-Card Benefits Strip */
     .benefits {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 16px;
     }
-    @media (max-width: 860px) {
+    @media (max-width: 1020px) {
+      .benefits { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
       .benefits { grid-template-columns: 1fr; }
     }
     .benefit-card {
@@ -792,8 +795,8 @@ export function renderUiHtml(vaultDir: string): string {
         </div>
         <h1>Stop repeating yourself to every AI you use.</h1>
         <p>
-          Claude, Cursor, and Hermes all forget what the others know — and can accidentally save wrong assumptions.
-          Elephant keeps <strong>one clean notebook</strong> on your computer that every AI shares, while putting <strong>you</strong> in charge of approving every new fact.
+          Claude, Cursor, ChatGPT, and Hermes all forget what the others know — and can accidentally save wrong assumptions.
+          Whether you're on your <strong>phone or desktop</strong>, Elephant keeps <strong>one shared notebook</strong> that every AI reads, while putting <strong>you</strong> in charge of approving every new fact.
         </p>
         <div class="hero-cta">
           <button type="button" id="btn-hero-tour" class="btn-primary">Take the 30-Second Tour</button>
@@ -863,7 +866,7 @@ export function renderUiHtml(vaultDir: string): string {
           <rect x="412" y="80" width="82" height="10" rx="5" fill="#d1fae5" />
           <rect x="412" y="98" width="68" height="10" rx="5" fill="#e0e7ff" />
           <rect x="412" y="116" width="76" height="10" rx="5" fill="#fef3c7" />
-          <text x="453" y="140" text-anchor="middle" font-size="9.5" font-weight="600" fill="#64748b">Synced to all AIs</text>
+          <text x="453" y="140" text-anchor="middle" font-size="9.5" font-weight="600" fill="#64748b">Phone &amp; Desktop Sync</text>
         </svg>
         <div class="flow-caption">
           <div class="stage-pill"><strong>1. AI Suggests</strong>Notes wait in your inbox</div>
@@ -889,6 +892,11 @@ export function renderUiHtml(vaultDir: string): string {
         <div class="benefit-icon" style="background:var(--amber-soft);color:var(--amber);" aria-hidden="true">🧱</div>
         <h3>Separate rooms for private work</h3>
         <p>Keep Personal, Business, and Client memories behind strict walls so details from one client can never leak into another conversation.</p>
+      </article>
+      <article class="benefit-card">
+        <div class="benefit-icon" style="background:#f3e8ff;color:#7c3aed;" aria-hidden="true">📱</div>
+        <h3>Cross-platform: Phone &amp; Desktop</h3>
+        <p>Keep your AI memory in sync across mobile and desktop environments — run 100% locally today, or connect every device with Elephant Cloud.</p>
       </article>
     </section>
 
@@ -1035,7 +1043,7 @@ export function renderUiHtml(vaultDir: string): string {
     const TOUR_STEPS = [
       {
         title: "1. Why do you even need Elephant?",
-        body: "When you use more than one AI tool (like Claude, Cursor, or Hermes), each one lives in its own silo. You end up re-explaining your preferences, clients, and projects over and over — and if an AI guesses something wrong, it silently sticks in its memory."
+        body: "When you use AI across multiple tools (Claude, Cursor, ChatGPT, Hermes) and across both your phone and desktop, each one lives in its own silo. You end up re-explaining your preferences, clients, and projects over and over — and if an AI guesses something wrong, it silently sticks in its memory."
       },
       {
         title: "2. You stay in control with 1-Click Approval",
