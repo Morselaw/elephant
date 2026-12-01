@@ -329,6 +329,33 @@ export function renderUiHtml(vaultDir: string): string {
       50% { transform: translateY(-3px); }
     }
 
+    /* Prominent Manifesto Spotlight */
+    .manifesto {
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #065f46 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 22px 28px;
+      box-shadow: 0 12px 30px -12px rgba(49, 46, 129, 0.42);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .manifesto p {
+      margin: 0;
+      max-width: 880px;
+      font-size: clamp(1.04rem, 1.8vw, 1.24rem);
+      font-weight: 600;
+      line-height: 1.45;
+      letter-spacing: -0.01em;
+      color: #f8fafc;
+    }
+    .manifesto em {
+      font-style: normal;
+      color: #6ee7b7;
+      font-weight: 800;
+    }
+
     /* 4-Card Benefits Strip */
     .benefits {
       display: grid;
@@ -781,7 +808,7 @@ export function renderUiHtml(vaultDir: string): string {
     </div>
     <div class="top-actions">
       <button type="button" id="btn-tour" class="btn-ghost">How does this work?</button>
-      <button type="button" id="btn-sync" class="btn-primary">Sync All My AIs</button>
+      <button type="button" id="btn-sync" class="btn-primary">Sync My Agents</button>
     </div>
   </header>
 
@@ -874,6 +901,13 @@ export function renderUiHtml(vaultDir: string): string {
           <div class="stage-pill"><strong>3. Every AI Knows</strong>Zero copy-pasting</div>
         </div>
       </div>
+    </section>
+
+    <!-- Prominent Manifesto Spotlight -->
+    <section class="manifesto" aria-label="Mission statement">
+      <p>
+        It's time you made all of your AI systems <em>"super intelligent"</em> with a combined agent memory and harness layer that serves you, and not the other way around.
+      </p>
     </section>
 
     <!-- 3 Plain-English Benefits -->
