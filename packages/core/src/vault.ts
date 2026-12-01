@@ -1,9 +1,11 @@
-import { createHash } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import {
   existsSync,
   mkdirSync,
   readdirSync,
   readFileSync,
+  renameSync,
+  rmSync,
   writeFileSync
 } from "node:fs";
 import { join, resolve, sep } from "node:path";
@@ -132,8 +134,19 @@ export class VaultManager {
     const safeRel = validateVaultFilePath(relPath);
     const fullPath = this.resolveFilePath(spaceSlug, safeRel);
     const normalized = content.replace(/\r\n/g, "\n");
-    mkdirSync(resolve(fullPath, ".."), { recursive: true });
-    writeFileSync(fullPath, normalized, "utf8");
+    const parentDir = resolve(fullPath, "..");
+    mkdirSync(parentDir, { recursive: true });
+
+    // Atomic write: write to sibling temp file, then rename into place
+    const tmpPath = `${fullPath}.tmp-${process.pid}-${randomBytes(6).toString("hex")}`;
+    try {
+      writeFileSync(tmpPath, normalized, "utf8");
+      renameSync(tmpPath, fullPath);
+    } catch (err) {
+      rmSync(tmpPath, { force: true });
+      throw err;
+    }
+
     return {
       path: safeRel,
       content: normalized,

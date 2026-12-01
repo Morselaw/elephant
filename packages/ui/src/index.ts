@@ -22,6 +22,8 @@ export interface ReviewUiHandle {
   close(): Promise<void>;
 }
 
+export const MAX_BODY_BYTES = 1024 * 1024; // 1 MB
+
 function sendJson(res: ServerResponse, status: number, body: unknown): void {
   const payload = JSON.stringify(body);
   res.writeHead(status, {
@@ -31,14 +33,48 @@ function sendJson(res: ServerResponse, status: number, body: unknown): void {
   res.end(payload);
 }
 
-async function readJsonBody(req: IncomingMessage): Promise<Record<string, unknown>> {
+function isAllowedLocalOrigin(origin: string | undefined, boundPort: number): boolean {
+  if (!origin) return true; // Non-browser local clients (curl/tests) omit Origin
+  return (
+    origin === `http://localhost:${boundPort}` ||
+    origin === `http://127.0.0.1:${boundPort}`
+  );
+}
+
+async function readJsonBody(
+  req: IncomingMessage,
+  maxBytes = MAX_BODY_BYTES
+): Promise<Record<string, unknown>> {
+  const contentLength = Number(req.headers["content-length"] ?? 0);
+  if (Number.isFinite(contentLength) && contentLength > maxBytes) {
+    throw new ElephantError(
+      "payload_too_large",
+      `Request body exceeds maximum allowed size (${maxBytes} bytes).`,
+      413
+    );
+  }
+
   const chunks: Buffer[] = [];
+  let total = 0;
   for await (const chunk of req) {
-    chunks.push(typeof chunk === "string" ? Buffer.from(chunk) : chunk);
+    const buf = typeof chunk === "string" ? Buffer.from(chunk) : chunk;
+    total += buf.length;
+    if (total > maxBytes) {
+      throw new ElephantError(
+        "payload_too_large",
+        `Request body exceeds maximum allowed size (${maxBytes} bytes).`,
+        413
+      );
+    }
+    chunks.push(buf);
   }
   const raw = Buffer.concat(chunks).toString("utf8").trim();
   if (!raw) return {};
-  return JSON.parse(raw) as Record<string, unknown>;
+  try {
+    return JSON.parse(raw) as Record<string, unknown>;
+  } catch {
+    throw new ElephantError("invalid_json", "Request body must be valid JSON.", 400);
+  }
 }
 
 export async function startReviewUiServer(
@@ -48,11 +84,25 @@ export async function startReviewUiServer(
   const host = options.host ?? "127.0.0.1";
   const port = options.port ?? 4141;
 
+  let boundPort = port;
+
   const server = createServer(async (req, res) => {
     try {
       const method = req.method ?? "GET";
-      const parsedUrl = new URL(req.url ?? "/", `http://${host}:${port}`);
+      const parsedUrl = new URL(req.url ?? "/", `http://${host}:${boundPort}`);
       const pathname = parsedUrl.pathname;
+
+      // Localhost CSRF / Origin guard for all state-mutating endpoints
+      if (method !== "GET" && method !== "HEAD" && method !== "OPTIONS") {
+        const origin = req.headers.origin;
+        if (!isAllowedLocalOrigin(origin, boundPort)) {
+          sendJson(res, 403, {
+            error: "forbidden_origin",
+            message: `Cross-origin write blocked from "${origin}". Only localhost:${boundPort} is permitted.`
+          });
+          return;
+        }
+      }
 
       if (method === "GET" && pathname === "/") {
         const html = renderUiHtml(engine.vaultDir);
@@ -169,7 +219,7 @@ export async function startReviewUiServer(
   });
 
   const addr = server.address() as AddressInfo;
-  const boundPort = addr.port;
+  boundPort = addr.port;
   const url = `http://${host === "127.0.0.1" ? "localhost" : host}:${boundPort}`;
 
   return {

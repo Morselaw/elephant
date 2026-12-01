@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { ElephantDB } from "./db.js";
+import type { StorageAdapter } from "./storage.js";
 import { NotFoundError, PolicyError, VersionConflictError } from "./errors.js";
 import { screenUntrustedInput } from "./ingest-guard.js";
 import type {
@@ -30,108 +30,114 @@ export function formatDatedDecisionEntry(content: string, isoDate: string): stri
 
 export class PolicyEngine {
   constructor(
-    private readonly db: ElephantDB,
+    private readonly db: StorageAdapter,
     private readonly vault: VaultManager
   ) {}
 
   public remember(space: Space, input: RememberInput): RememberResult {
-    const now = new Date().toISOString();
-    const actorType: ActorType = input.actor_type ?? "agent";
-    const actorRef = input.actor_ref ?? "mcp-agent";
-    let trustTier: TrustTier =
-      input.trust_tier ?? (actorType === "owner" ? "T0" : "T1");
+    return this.db.transaction(() => {
+      const now = new Date().toISOString();
+      const actorType: ActorType = input.actor_type ?? "agent";
+      const actorRef = input.actor_ref ?? "mcp-agent";
+      let trustTier: TrustTier =
+        input.trust_tier ?? (actorType === "owner" ? "T0" : "T1");
 
-    // Non-owner callers cannot claim T0 trust
-    if (actorType !== "owner" && trustTier === "T0") {
-      trustTier = "T1";
-    }
+      // Non-owner callers cannot claim T0 trust
+      if (actorType !== "owner" && trustTier === "T0") {
+        trustTier = "T1";
+      }
 
-    let finalContent = input.content.trim();
-    let quarantined = false;
-    let quarantineFlags: string[] = [];
+      let finalContent = input.content.trim();
+      let quarantined = false;
+      let quarantineFlags: string[] = [];
 
-    if (!finalContent) {
-      throw new PolicyError("empty_content", "Memory content cannot be empty.", 400);
-    }
+      if (!finalContent) {
+        throw new PolicyError("empty_content", "Memory content cannot be empty.", 400);
+      }
 
-    // T3 Untrusted Input: 4-layer IngestGuard screening + quoted-only storage
-    if (trustTier === "T3") {
-      const screened = screenUntrustedInput(finalContent);
-      finalContent = screened.quoted;
-      quarantined = screened.quarantined;
-      quarantineFlags = screened.flags;
-    }
+      // T3 Untrusted Input: 4-layer IngestGuard screening + quoted-only storage
+      if (trustTier === "T3") {
+        const screened = screenUntrustedInput(finalContent);
+        finalContent = screened.quoted;
+        quarantined = screened.quarantined;
+        quarantineFlags = screened.flags;
+      }
 
-    // L4 Rule: `fact` category is T0 Owner-only; agent writes divert to `pending_review`
-    const isDirectFactAllowed =
-      actorType === "owner" && trustTier === "T0";
+      // L4 Rule: `fact` category is T0 Owner-only; agent writes divert to `pending_review`
+      const isDirectFactAllowed =
+        actorType === "owner" && trustTier === "T0";
 
-    let status: MemoryRecord["status"] = "active";
-    if (input.category === "fact" && !isDirectFactAllowed) {
-      status = "pending_review";
-    }
+      let status: MemoryRecord["status"] = "active";
+      if (input.category === "fact" && !isDirectFactAllowed) {
+        status = "pending_review";
+      }
 
-    const eventId = `evt_${randomUUID()}`;
-    const memoryId = `mem_${randomUUID()}`;
+      const eventId = `evt_${randomUUID()}`;
+      const memoryId = `mem_${randomUUID()}`;
 
-    this.db.appendEvent({
-      id: eventId,
-      space_id: space.id,
-      kind: "capture",
-      actor_type: actorType,
-      actor_ref: actorRef,
-      trust_tier: trustTier,
-      payload_json: JSON.stringify({
+      this.db.appendEvent({
+        id: eventId,
+        space_id: space.id,
+        kind: "capture",
+        actor_type: actorType,
+        actor_ref: actorRef,
+        trust_tier: trustTier,
+        payload_json: JSON.stringify({
+          category: input.category,
+          content: finalContent,
+          status,
+          quarantined,
+          quarantine_flags: quarantineFlags
+        }),
+        source_quote: input.source_quote ?? null,
+        created_at: now
+      });
+
+      this.db.insertMemory({
+        id: memoryId,
+        space_id: space.id,
         category: input.category,
         content: finalContent,
+        trust_tier: trustTier,
         status,
-        quarantined,
-        quarantine_flags: quarantineFlags
-      }),
-      source_quote: input.source_quote ?? null,
-      created_at: now
+        origin_event_id: eventId,
+        valid_from: now,
+        valid_to: null,
+        recorded_at: now
+      });
+
+      // If owner directly wrote a T0 fact, append it to FACTS.md as well
+      if (input.category === "fact" && isDirectFactAllowed) {
+        this.appendFactToVaultFile(space.slug, finalContent);
+      }
+
+      // If a decision was recorded via remember (and not T3), append to DECISIONS.md
+      if (input.category === "decision" && trustTier !== "T3") {
+        const isoDate = now.slice(0, 10);
+        const dated = formatDatedDecisionEntry(finalContent, isoDate);
+        const existing = this.vault.readFileIfExists(space.slug, "DECISIONS.md");
+        const base = existing ? existing.content.trimEnd() : "# Decisions Log (Append-Only)";
+        this.vault.writeFileRaw(space.slug, "DECISIONS.md", `${base}\n${dated}\n`);
+      }
+
+      return {
+        id: memoryId,
+        event_id: eventId,
+        space_id: space.id,
+        status,
+        trust_tier: trustTier,
+        ...(trustTier === "T3"
+          ? { quarantined, quarantine_flags: quarantineFlags }
+          : {})
+      };
     });
-
-    this.db.insertMemory({
-      id: memoryId,
-      space_id: space.id,
-      category: input.category,
-      content: finalContent,
-      trust_tier: trustTier,
-      status,
-      origin_event_id: eventId,
-      valid_from: now,
-      valid_to: null,
-      recorded_at: now
-    });
-
-    // If owner directly wrote a T0 fact, append it to FACTS.md as well
-    if (input.category === "fact" && isDirectFactAllowed) {
-      this.appendFactToVaultFile(space.slug, finalContent);
-    }
-
-    // If a decision was recorded via remember (and not T3), append to DECISIONS.md
-    if (input.category === "decision" && trustTier !== "T3") {
-      const isoDate = now.slice(0, 10);
-      const dated = formatDatedDecisionEntry(finalContent, isoDate);
-      const existing = this.vault.readFileIfExists(space.slug, "DECISIONS.md");
-      const base = existing ? existing.content.trimEnd() : "# Decisions Log (Append-Only)";
-      this.vault.writeFileRaw(space.slug, "DECISIONS.md", `${base}\n${dated}\n`);
-    }
-
-    return {
-      id: memoryId,
-      event_id: eventId,
-      space_id: space.id,
-      status,
-      trust_tier: trustTier,
-      ...(trustTier === "T3"
-        ? { quarantined, quarantine_flags: quarantineFlags }
-        : {})
-    };
   }
 
   public writeFile(space: Space, input: WriteFileInput): WriteFileResult {
+    return this.db.transaction(() => this.writeFileInTx(space, input));
+  }
+
+  private writeFileInTx(space: Space, input: WriteFileInput): WriteFileResult {
     const safePath = validateVaultFilePath(input.path);
     const now = new Date().toISOString();
     const actorType: ActorType = input.actor_type ?? "agent";
@@ -320,51 +326,53 @@ export class PolicyEngine {
     memoryId: string,
     reviewer = "owner"
   ): { memory: MemoryRecord; event_id: string } {
-    const existing = this.db.getMemoryById(memoryId);
-    if (!existing) {
-      throw new NotFoundError(`Memory "${memoryId}" not found.`);
-    }
-    if (existing.status !== "pending_review") {
-      throw new PolicyError(
-        "not_pending_review",
-        `Memory "${memoryId}" has status "${existing.status}" and cannot be approved.`,
-        409
-      );
-    }
+    return this.db.transaction(() => {
+      const existing = this.db.getMemoryById(memoryId);
+      if (!existing) {
+        throw new NotFoundError(`Memory "${memoryId}" not found.`);
+      }
+      if (existing.status !== "pending_review") {
+        throw new PolicyError(
+          "not_pending_review",
+          `Memory "${memoryId}" has status "${existing.status}" and cannot be approved.`,
+          409
+        );
+      }
 
-    const space = this.db.getSpaceById(existing.space_id);
-    if (!space) {
-      throw new NotFoundError(`Space "${existing.space_id}" not found.`);
-    }
+      const space = this.db.getSpaceById(existing.space_id);
+      if (!space) {
+        throw new NotFoundError(`Space "${existing.space_id}" not found.`);
+      }
 
-    const now = new Date().toISOString();
-    const eventId = `evt_${randomUUID()}`;
+      const now = new Date().toISOString();
+      const eventId = `evt_${randomUUID()}`;
 
-    this.db.appendEvent({
-      id: eventId,
-      space_id: space.id,
-      kind: "approve",
-      actor_type: "owner",
-      actor_ref: reviewer,
-      trust_tier: "T0",
-      payload_json: JSON.stringify({
-        approved_memory_id: memoryId,
-        category: existing.category,
-        content: existing.content
-      }),
-      source_quote: null,
-      created_at: now
+      this.db.appendEvent({
+        id: eventId,
+        space_id: space.id,
+        kind: "approve",
+        actor_type: "owner",
+        actor_ref: reviewer,
+        trust_tier: "T0",
+        payload_json: JSON.stringify({
+          approved_memory_id: memoryId,
+          category: existing.category,
+          content: existing.content
+        }),
+        source_quote: null,
+        created_at: now
+      });
+
+      this.db.updateMemoryStatus(memoryId, "active");
+
+      // Approved facts are promoted into FACTS.md
+      if (existing.category === "fact") {
+        this.appendFactToVaultFile(space.slug, existing.content);
+      }
+
+      const updated = this.db.getMemoryById(memoryId)!;
+      return { memory: updated, event_id: eventId };
     });
-
-    this.db.updateMemoryStatus(memoryId, "active");
-
-    // Approved facts are promoted into FACTS.md
-    if (existing.category === "fact") {
-      this.appendFactToVaultFile(space.slug, existing.content);
-    }
-
-    const updated = this.db.getMemoryById(memoryId)!;
-    return { memory: updated, event_id: eventId };
   }
 
   public rejectMemory(
@@ -372,91 +380,95 @@ export class PolicyEngine {
     reviewer = "owner",
     reason?: string
   ): { memory: MemoryRecord; event_id: string } {
-    const existing = this.db.getMemoryById(memoryId);
-    if (!existing) {
-      throw new NotFoundError(`Memory "${memoryId}" not found.`);
-    }
-    if (existing.status !== "pending_review") {
-      throw new PolicyError(
-        "not_pending_review",
-        `Memory "${memoryId}" has status "${existing.status}" and cannot be rejected.`,
-        409
-      );
-    }
+    return this.db.transaction(() => {
+      const existing = this.db.getMemoryById(memoryId);
+      if (!existing) {
+        throw new NotFoundError(`Memory "${memoryId}" not found.`);
+      }
+      if (existing.status !== "pending_review") {
+        throw new PolicyError(
+          "not_pending_review",
+          `Memory "${memoryId}" has status "${existing.status}" and cannot be rejected.`,
+          409
+        );
+      }
 
-    const now = new Date().toISOString();
-    const eventId = `evt_${randomUUID()}`;
+      const now = new Date().toISOString();
+      const eventId = `evt_${randomUUID()}`;
 
-    this.db.appendEvent({
-      id: eventId,
-      space_id: existing.space_id,
-      kind: "reject",
-      actor_type: "owner",
-      actor_ref: reviewer,
-      trust_tier: "T0",
-      payload_json: JSON.stringify({
-        rejected_memory_id: memoryId,
-        reason: reason ?? null
-      }),
-      source_quote: null,
-      created_at: now
+      this.db.appendEvent({
+        id: eventId,
+        space_id: existing.space_id,
+        kind: "reject",
+        actor_type: "owner",
+        actor_ref: reviewer,
+        trust_tier: "T0",
+        payload_json: JSON.stringify({
+          rejected_memory_id: memoryId,
+          reason: reason ?? null
+        }),
+        source_quote: null,
+        created_at: now
+      });
+
+      this.db.updateMemoryStatus(memoryId, "rejected");
+
+      const updated = this.db.getMemoryById(memoryId)!;
+      return { memory: updated, event_id: eventId };
     });
-
-    this.db.updateMemoryStatus(memoryId, "rejected");
-
-    const updated = this.db.getMemoryById(memoryId)!;
-    return { memory: updated, event_id: eventId };
   }
 
   public handoff(space: Space, input: HandoffInput): HandoffResult {
-    const now = new Date().toISOString();
-    const actorRef = input.actor_ref ?? "agent";
-    const payload = {
-      summary: input.summary.trim(),
-      open_tasks: input.open_tasks.map((t) => t.trim()).filter(Boolean),
-      next_files: input.next_files.map((f) => f.trim()).filter(Boolean),
-      actor_ref: actorRef,
-      created_at: now
-    };
+    return this.db.transaction(() => {
+      const now = new Date().toISOString();
+      const actorRef = input.actor_ref ?? "agent";
+      const payload = {
+        summary: input.summary.trim(),
+        open_tasks: input.open_tasks.map((t) => t.trim()).filter(Boolean),
+        next_files: input.next_files.map((f) => f.trim()).filter(Boolean),
+        actor_ref: actorRef,
+        created_at: now
+      };
 
-    if (!payload.summary) {
-      throw new PolicyError("empty_handoff", "Handoff summary cannot be empty.", 400);
-    }
+      if (!payload.summary) {
+        throw new PolicyError("empty_handoff", "Handoff summary cannot be empty.", 400);
+      }
 
-    const eventId = `evt_${randomUUID()}`;
-    const memoryId = `mem_${randomUUID()}`;
+      const eventId = `evt_${randomUUID()}`;
+      const memoryId = `mem_${randomUUID()}`;
 
-    this.db.appendEvent({
-      id: eventId,
-      space_id: space.id,
-      kind: "handoff",
-      actor_type: "agent",
-      actor_ref: actorRef,
-      trust_tier: "T1",
-      payload_json: JSON.stringify(payload),
-      source_quote: null,
-      created_at: now
+      this.db.appendEvent({
+        id: eventId,
+        space_id: space.id,
+        kind: "handoff",
+        actor_type: "agent",
+        actor_ref: actorRef,
+        trust_tier: "T1",
+        payload_json: JSON.stringify(payload),
+        source_quote: null,
+        created_at: now
+      });
+
+      this.db.insertMemory({
+        id: memoryId,
+        space_id: space.id,
+        category: "handoff",
+        content: JSON.stringify(payload),
+        trust_tier: "T1",
+        status: "active",
+        origin_event_id: eventId,
+        valid_from: now,
+        valid_to: null,
+        recorded_at: now
+      });
+
+      return {
+        id: memoryId,
+        event_id: eventId,
+        space_id: space.id,
+        created_at: now
+      };
     });
-
-    this.db.insertMemory({
-      id: memoryId,
-      space_id: space.id,
-      category: "handoff",
-      content: JSON.stringify(payload),
-      trust_tier: "T1",
-      status: "active",
-      origin_event_id: eventId,
-      valid_from: now,
-      valid_to: null,
-      recorded_at: now
-    });
-
-    return {
-      id: memoryId,
-      event_id: eventId,
-      space_id: space.id,
-      created_at: now
-    };
   }
 
   private appendFactToVaultFile(spaceSlug: string, factContent: string): void {

@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import type { ElephantDB } from "./db.js";
+import type { StorageAdapter } from "./storage.js";
 import type {
   CompiledFile,
   CompiledVaultInput,
@@ -96,7 +96,7 @@ export function mergeManagedBlock(
 
 export class PushCompiler {
   constructor(
-    private readonly db: ElephantDB,
+    private readonly db: StorageAdapter,
     private readonly vault: VaultManager
   ) {}
 

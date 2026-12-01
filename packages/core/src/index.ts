@@ -1,4 +1,5 @@
 export * from "./types.js";
+export * from "./storage.js";
 export * from "./errors.js";
 export * from "./ingest-guard.js";
 export * from "./db.js";

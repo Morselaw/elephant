@@ -1,6 +1,7 @@
 import { DatabaseSync } from "node:sqlite";
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
+import type { StorageAdapter } from "./storage.js";
 import type {
   ActorType,
   EventKind,
@@ -48,9 +49,10 @@ export function buildFtsMatchQuery(rawQuery: string): string | null {
   return tokens.map((t) => `"${t.replace(/"/g, '""')}"`).join(" OR ");
 }
 
-export class ElephantDB {
+export class ElephantDB implements StorageAdapter {
   public readonly dbPath: string;
   private readonly db: DatabaseSync;
+  private inTransaction = false;
 
   constructor(dbPath: string) {
     this.dbPath = dbPath;
@@ -60,7 +62,38 @@ export class ElephantDB {
     this.db = new DatabaseSync(dbPath);
     this.db.exec("PRAGMA foreign_keys = ON;");
     this.db.exec("PRAGMA journal_mode = WAL;");
+    this.db.exec("PRAGMA synchronous = NORMAL;");
+    this.db.exec("PRAGMA busy_timeout = 5000;");
     this.migrate();
+  }
+
+  public transaction<T>(fn: () => T): T {
+    if (this.inTransaction) {
+      return fn();
+    }
+    this.inTransaction = true;
+    this.db.exec("BEGIN IMMEDIATE;");
+    try {
+      const result = fn();
+      this.db.exec("COMMIT;");
+      return result;
+    } catch (err) {
+      try {
+        this.db.exec("ROLLBACK;");
+      } catch {
+        // ignore rollback error if already rolled back
+      }
+      throw err;
+    } finally {
+      this.inTransaction = false;
+    }
+  }
+
+  public getBusyTimeout(): number {
+    const row = this.db.prepare("PRAGMA busy_timeout;").get() as
+      | { timeout?: number; busy_timeout?: number }
+      | undefined;
+    return Number(row?.timeout ?? row?.busy_timeout ?? 0);
   }
 
   private migrate(): void {
