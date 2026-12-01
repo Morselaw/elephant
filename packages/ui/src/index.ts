@@ -113,9 +113,9 @@ export async function startReviewUiServer(
         return;
       }
 
-      // /api/spaces/:slug/status | /files | /compile
+      // /api/spaces/:slug/status | /files | /compile | /remember
       const spaceActionMatch = pathname.match(
-        /^\/api\/spaces\/([^/]+)\/(status|files|compile)$/
+        /^\/api\/spaces\/([^/]+)\/(status|files|compile|remember)$/
       );
       if (spaceActionMatch) {
         const slug = decodeURIComponent(spaceActionMatch[1]!);
@@ -132,6 +132,20 @@ export async function startReviewUiServer(
         if (method === "POST" && action === "compile") {
           const result = await engine.compile(slug, adapters);
           sendJson(res, 200, result);
+          return;
+        }
+        if (method === "POST" && action === "remember") {
+          const body = await readJsonBody(req);
+          const result = engine.remember({
+            space: slug,
+            category: (body.category ?? "fact") as "fact" | "decision" | "preference" | "episodic",
+            content: String(body.content ?? ""),
+            source_quote: typeof body.source_quote === "string" ? body.source_quote : undefined,
+            trust_tier: (body.trust_tier ?? "T1") as "T0" | "T1" | "T2" | "T3",
+            actor_type: "agent",
+            actor_ref: typeof body.actor_ref === "string" ? body.actor_ref : "claude-code"
+          });
+          sendJson(res, 201, result);
           return;
         }
       }
