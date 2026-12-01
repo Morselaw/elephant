@@ -1,8 +1,9 @@
 node_modules/
 dist/
-.env*
-*.sqlite
-*.sqlite-wal
-*.sqlite-shm
+*.db
+*.db-wal
+*.db-shm
 .DS_Store
-
+elephant-vault/
+coverage/
+*.tsbuildinfo
