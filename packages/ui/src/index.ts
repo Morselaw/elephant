@@ -1,16 +1,16 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import {
-  ElephantError,
-  type ElephantAdapter,
-  type ElephantEngine,
-  type SpaceKind
-} from "@supremebrain/elephant-core";
+  VaultError,
+  type SpaceKind,
+  type VaultAdapter,
+  type VaultEngine
+} from "@supremebrain/vault-core";
 import { renderUiHtml } from "./html.js";
 
 export interface ReviewUiServerOptions {
-  engine: ElephantEngine;
-  adapters?: ElephantAdapter[];
+  engine: VaultEngine;
+  adapters?: VaultAdapter[];
   host?: string;
   port?: number;
 }
@@ -47,7 +47,7 @@ async function readJsonBody(
 ): Promise<Record<string, unknown>> {
   const contentLength = Number(req.headers["content-length"] ?? 0);
   if (Number.isFinite(contentLength) && contentLength > maxBytes) {
-    throw new ElephantError(
+    throw new VaultError(
       "payload_too_large",
       `Request body exceeds maximum allowed size (${maxBytes} bytes).`,
       413
@@ -60,7 +60,7 @@ async function readJsonBody(
     const buf = typeof chunk === "string" ? Buffer.from(chunk) : chunk;
     total += buf.length;
     if (total > maxBytes) {
-      throw new ElephantError(
+      throw new VaultError(
         "payload_too_large",
         `Request body exceeds maximum allowed size (${maxBytes} bytes).`,
         413
@@ -73,7 +73,7 @@ async function readJsonBody(
   try {
     return JSON.parse(raw) as Record<string, unknown>;
   } catch {
-    throw new ElephantError("invalid_json", "Request body must be valid JSON.", 400);
+    throw new VaultError("invalid_json", "Request body must be valid JSON.", 400);
   }
 }
 
@@ -112,7 +112,7 @@ export async function startReviewUiServer(
       }
 
       if (method === "GET" && pathname === "/api/health") {
-        sendJson(res, 200, { ok: true, service: "elephant-ui" });
+        sendJson(res, 200, { ok: true, service: "supremebrain-vault-ui" });
         return;
       }
 
@@ -202,7 +202,7 @@ export async function startReviewUiServer(
 
       sendJson(res, 404, { error: "not_found", path: pathname });
     } catch (err) {
-      if (err instanceof ElephantError) {
+      if (err instanceof VaultError) {
         sendJson(res, err.statusCode, { error: err.code, message: err.message });
         return;
       }

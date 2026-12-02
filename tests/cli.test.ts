@@ -7,7 +7,7 @@ import { runCli } from "../packages/cli/src/index.js";
 const tempDirs: string[] = [];
 
 function makeTempDir(): string {
-  const dir = mkdtempSync(join(tmpdir(), "elephant-cli-test-"));
+  const dir = mkdtempSync(join(tmpdir(), "supremebrain-vault-cli-test-"));
   tempDirs.push(dir);
   return dir;
 }
@@ -18,17 +18,17 @@ afterEach(() => {
   }
 });
 
-describe("Elephant CLI smoke tests", () => {
-  it("runs `elephant init --no-ui`, `elephant handoff`, and `elephant compile` cleanly", async () => {
+describe("SupremeBrain Vault CLI smoke tests", () => {
+  it("runs `supremebrain-vault init --no-ui`, `handoff`, and `compile` cleanly", async () => {
     const dir = makeTempDir();
-    const vaultDir = join(dir, "elephant-vault");
+    const vaultDir = join(dir, "supremebrain-vault");
 
     const initCode = await runCli(["init", "--dir", vaultDir, "--no-ui"]);
     expect(initCode).toBe(0);
     expect(existsSync(join(vaultDir, "spaces", "personal", "FACTS.md"))).toBe(true);
-    expect(existsSync(join(vaultDir, ".elephant", "elephant.db"))).toBe(true);
+    expect(existsSync(join(vaultDir, ".supremebrain", "vault.db"))).toBe(true);
     expect(
-      existsSync(join(vaultDir, ".elephant", "compiled", "personal", "hermes", "MEMORY.md"))
+      existsSync(join(vaultDir, ".supremebrain", "compiled", "personal", "hermes", "MEMORY.md"))
     ).toBe(true);
 
     const handoffCode = await runCli([

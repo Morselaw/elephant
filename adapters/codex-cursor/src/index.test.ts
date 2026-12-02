@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { runAdapterConformanceSuite } from "@supremebrain/elephant-core";
+import { runAdapterConformanceSuite } from "@supremebrain/vault-core";
 import { codexCursorAdapter } from "./index.js";
 
 describe("codex-cursor adapter conformance", () => {

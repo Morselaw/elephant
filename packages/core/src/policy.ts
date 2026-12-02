@@ -153,7 +153,7 @@ export class PolicyEngine {
     if (trustTier === "T3") {
       throw new PolicyError(
         "t3_write_forbidden",
-        "Untrusted T3 input cannot write directly to vault Markdown files. Use elephant_remember with trust_tier='T3'.",
+        "Untrusted T3 input cannot write directly to vault Markdown files. Use vault_remember with trust_tier='T3'.",
         403
       );
     }

@@ -4,9 +4,9 @@ import { join } from "node:path";
 import type {
   CompiledFile,
   CompiledVaultInput,
-  ElephantAdapter,
-  InstallReport
-} from "@supremebrain/elephant-core";
+  InstallReport,
+  VaultAdapter
+} from "@supremebrain/vault-core";
 
 export const HERMES_USER_MAX_CHARS = 1375;
 export const HERMES_MEMORY_MAX_CHARS = 2200;
@@ -37,7 +37,7 @@ function appendSectionWithinBudget(
 }
 
 function buildHermesUserMd(input: CompiledVaultInput): string {
-  const header = `<!-- elephant_vault_version=${input.vault_version} space_id=${input.space.id} -->`;
+  const header = `<!-- supremebrain_vault_version=${input.vault_version} space_id=${input.space.id} -->`;
   let out = header;
 
   // Priority 1: IDENTITY.md (never silently dropped; explicit truncation marker if over budget)
@@ -53,7 +53,7 @@ function buildHermesUserMd(input: CompiledVaultInput): string {
 }
 
 function buildHermesMemoryMd(input: CompiledVaultInput): string {
-  const header = `<!-- elephant_vault_version=${input.vault_version} space_id=${input.space.id} -->`;
+  const header = `<!-- supremebrain_vault_version=${input.vault_version} space_id=${input.space.id} -->`;
   const trustedMemories = input.active_memories.filter((m) => m.trust_tier !== "T3");
   let out = header;
 
@@ -97,7 +97,7 @@ function buildHermesMemoryMd(input: CompiledVaultInput): string {
   return fitToBudget(out, HERMES_MEMORY_MAX_CHARS);
 }
 
-export const hermesAdapter: ElephantAdapter = {
+export const hermesAdapter: VaultAdapter = {
   id: "hermes",
   displayName: "Hermes",
 

@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 import { resolve } from "node:path";
-import { ElephantEngine } from "@supremebrain/elephant-core";
-import { startElephantMcpStdio } from "./index.js";
+import { VaultEngine } from "@supremebrain/vault-core";
+import { startVaultMcpStdio } from "./index.js";
 
 const dirFlagIdx = process.argv.indexOf("--dir");
 const vaultDir =
   dirFlagIdx !== -1 && process.argv[dirFlagIdx + 1]
     ? resolve(process.argv[dirFlagIdx + 1]!)
-    : resolve(process.cwd(), "elephant-vault");
+    : resolve(process.cwd(), "supremebrain-vault");
 
-const engine = new ElephantEngine({ vaultDir });
+const engine = new VaultEngine({ vaultDir });
 engine.initSpace("personal", "personal");
 
-await startElephantMcpStdio(engine);
+await startVaultMcpStdio(engine);

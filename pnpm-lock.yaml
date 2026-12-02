@@ -20,40 +20,40 @@ importers:
 
   adapters/claude-code:
     dependencies:
-      '@supremebrain/elephant-core':
+      '@supremebrain/vault-core':
         specifier: workspace:*
         version: link:../../packages/core
 
   adapters/codex-cursor:
     dependencies:
-      '@supremebrain/elephant-core':
+      '@supremebrain/vault-core':
         specifier: workspace:*
         version: link:../../packages/core
 
   adapters/hermes:
     dependencies:
-      '@supremebrain/elephant-core':
+      '@supremebrain/vault-core':
         specifier: workspace:*
         version: link:../../packages/core
 
   packages/cli:
     dependencies:
-      '@supremebrain/elephant-adapter-claude-code':
+      '@supremebrain/vault-adapter-claude-code':
         specifier: workspace:*
         version: link:../../adapters/claude-code
-      '@supremebrain/elephant-adapter-codex-cursor':
+      '@supremebrain/vault-adapter-codex-cursor':
         specifier: workspace:*
         version: link:../../adapters/codex-cursor
-      '@supremebrain/elephant-adapter-hermes':
+      '@supremebrain/vault-adapter-hermes':
         specifier: workspace:*
         version: link:../../adapters/hermes
-      '@supremebrain/elephant-core':
+      '@supremebrain/vault-core':
         specifier: workspace:*
         version: link:../core
-      '@supremebrain/elephant-mcp':
+      '@supremebrain/vault-mcp':
         specifier: workspace:*
         version: link:../mcp
-      '@supremebrain/elephant-ui':
+      '@supremebrain/vault-ui':
         specifier: workspace:*
         version: link:../ui
 
@@ -64,7 +64,7 @@ importers:
       '@modelcontextprotocol/sdk':
         specifier: ^1.12.1
         version: 1.32.2(zod@3.25.76)
-      '@supremebrain/elephant-core':
+      '@supremebrain/vault-core':
         specifier: workspace:*
         version: link:../core
       zod:
@@ -73,7 +73,7 @@ importers:
 
   packages/ui:
     dependencies:
-      '@supremebrain/elephant-core':
+      '@supremebrain/vault-core':
         specifier: workspace:*
         version: link:../core
 

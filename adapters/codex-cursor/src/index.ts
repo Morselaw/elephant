@@ -5,16 +5,16 @@ import {
   mergeManagedBlock,
   type CompiledFile,
   type CompiledVaultInput,
-  type ElephantAdapter,
-  type InstallReport
-} from "@supremebrain/elephant-core";
+  type InstallReport,
+  type VaultAdapter
+} from "@supremebrain/vault-core";
 
 export const CODEX_CURSOR_MAX_TOKENS = 2000;
 const CHARS_PER_TOKEN = 4;
 const CODEX_CURSOR_MAX_CHARS = CODEX_CURSOR_MAX_TOKENS * CHARS_PER_TOKEN; // 8,000 chars
 
-const START_MARKER = "<!-- ELEPHANT:START -->";
-const END_MARKER = "<!-- ELEPHANT:END -->";
+const START_MARKER = "<!-- SUPREMEBRAIN-VAULT:START -->";
+const END_MARKER = "<!-- SUPREMEBRAIN-VAULT:END -->";
 
 function truncateWithMarker(text: string, maxChars: number): string {
   if (text.length <= maxChars) return text;
@@ -24,10 +24,10 @@ function truncateWithMarker(text: string, maxChars: number): string {
 }
 
 function buildAgentsBlock(input: CompiledVaultInput): string {
-  const header = `<!-- elephant_vault_version=${input.vault_version} space_id=${input.space.id} space_slug=${input.space.slug} -->`;
+  const header = `<!-- supremebrain_vault_version=${input.vault_version} space_id=${input.space.id} space_slug=${input.space.slug} -->`;
   const trustedMemories = input.active_memories.filter((m) => m.trust_tier !== "T3");
 
-  const required: string[] = [header, "# Elephant Shared Memory"];
+  const required: string[] = [header, "# SupremeBrain Vault Shared Memory"];
 
   if (input.latest_handoff) {
     const h = input.latest_handoff;
@@ -92,20 +92,20 @@ function buildAgentsBlock(input: CompiledVaultInput): string {
 function buildSkillFile(input: CompiledVaultInput): string {
   return [
     "---",
-    "name: elephant-memory",
-    "description: Recall and update shared Elephant memory via MCP.",
+    "name: supremebrain-vault",
+    "description: Recall and update shared SupremeBrain Vault memory via MCP.",
     "---",
     "",
-    `<!-- elephant_vault_version=${input.vault_version} space_id=${input.space.id} space_slug=${input.space.slug} -->`,
+    `<!-- supremebrain_vault_version=${input.vault_version} space_id=${input.space.id} space_slug=${input.space.slug} -->`,
     "",
-    `# Elephant Memory (${input.space.slug})`,
+    `# SupremeBrain Vault Memory (${input.space.slug})`,
     "",
-    "Use Elephant MCP tools (`elephant_status`, `elephant_recall`, `elephant_remember`, `elephant_read_file`, `elephant_write_file`, `elephant_handoff`) to stay in sync across agents.",
+    "Use SupremeBrain Vault MCP tools (`vault_status`, `vault_recall`, `vault_remember`, `vault_read_file`, `vault_write_file`, `vault_handoff`) to stay in sync across agents.",
     ""
   ].join("\n");
 }
 
-export const codexCursorAdapter: ElephantAdapter = {
+export const codexCursorAdapter: VaultAdapter = {
   id: "codex-cursor",
   displayName: "Codex / Cursor / Gemini CLI",
 
@@ -128,7 +128,7 @@ export const codexCursorAdapter: ElephantAdapter = {
         managedMarkers: { start: START_MARKER, end: END_MARKER }
       },
       {
-        relativePath: ".agents/skills/elephant/SKILL.md",
+        relativePath: ".agents/skills/supremebrain-vault/SKILL.md",
         content: buildSkillFile(input)
       }
     ];
@@ -137,7 +137,7 @@ export const codexCursorAdapter: ElephantAdapter = {
   async install(options): Promise<InstallReport> {
     const targetDir = options.targetDir ?? process.cwd();
     const agentsPath = join(targetDir, "AGENTS.md");
-    const skillPath = join(targetDir, ".agents", "skills", "elephant", "SKILL.md");
+    const skillPath = join(targetDir, ".agents", "skills", "supremebrain-vault", "SKILL.md");
     const files: InstallReport["files"] = [];
     const notes: string[] = [];
 
@@ -156,7 +156,7 @@ export const codexCursorAdapter: ElephantAdapter = {
 
     const compiledAgents = options.compiledFiles?.find((f) => f.relativePath === "AGENTS.md");
     const compiledSkill = options.compiledFiles?.find(
-      (f) => f.relativePath === ".agents/skills/elephant/SKILL.md"
+      (f) => f.relativePath === ".agents/skills/supremebrain-vault/SKILL.md"
     );
 
     if (compiledAgents) {
@@ -172,7 +172,7 @@ export const codexCursorAdapter: ElephantAdapter = {
     }
 
     if (compiledSkill) {
-      mkdirSync(join(targetDir, ".agents", "skills", "elephant"), { recursive: true });
+      mkdirSync(join(targetDir, ".agents", "skills", "supremebrain-vault"), { recursive: true });
       const existed = existsSync(skillPath);
       writeFileSync(skillPath, compiledSkill.content, "utf8");
       files.push({ targetPath: skillPath, action: existed ? "updated" : "created" });

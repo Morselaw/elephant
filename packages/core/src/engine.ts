@@ -1,11 +1,10 @@
 import { join, resolve } from "node:path";
 import { PushCompiler, parseHandoffMemory } from "./compiler.js";
-import { ElephantDB, allowedTrustTiers } from "./db.js";
+import { VaultDB, allowedTrustTiers } from "./db.js";
 import { NotFoundError } from "./errors.js";
 import { PolicyEngine } from "./policy.js";
 import type {
   CompiledFile,
-  ElephantAdapter,
   EventRecord,
   HandoffInput,
   HandoffResult,
@@ -20,30 +19,31 @@ import type {
   SpaceKind,
   StatusResult,
   TrustTier,
+  VaultAdapter,
   VaultFile,
   WriteFileInput,
   WriteFileResult
 } from "./types.js";
 import { VaultManager, validateSpaceSlug } from "./vault.js";
 
-export interface ElephantEngineOptions {
+export interface VaultEngineOptions {
   vaultDir: string;
   dbPath?: string;
 }
 
-export class ElephantEngine {
+export class VaultEngine {
   public readonly vaultDir: string;
   public readonly dbPath: string;
-  public readonly db: ElephantDB;
+  public readonly db: VaultDB;
   public readonly vault: VaultManager;
   public readonly policy: PolicyEngine;
   public readonly compiler: PushCompiler;
 
-  constructor(options: ElephantEngineOptions) {
+  constructor(options: VaultEngineOptions) {
     this.vaultDir = resolve(options.vaultDir);
-    this.dbPath = options.dbPath ?? join(this.vaultDir, ".elephant", "elephant.db");
+    this.dbPath = options.dbPath ?? join(this.vaultDir, ".supremebrain", "vault.db");
     this.vault = new VaultManager(this.vaultDir);
-    this.db = new ElephantDB(this.dbPath);
+    this.db = new VaultDB(this.dbPath);
     this.policy = new PolicyEngine(this.db, this.vault);
     this.compiler = new PushCompiler(this.db, this.vault);
   }
@@ -231,7 +231,7 @@ export class ElephantEngine {
 
   public async compile(
     spaceSlug: string,
-    adapters: ElephantAdapter[],
+    adapters: VaultAdapter[],
     options?: { writeOutDir?: string; rebuildFts?: boolean }
   ): Promise<{
     vault_version: string;
@@ -242,7 +242,7 @@ export class ElephantEngine {
       this.db.rebuildFtsIndex();
     }
     const space = this.getSpace(spaceSlug);
-    const outDir = options?.writeOutDir ?? join(this.vaultDir, ".elephant", "compiled");
+    const outDir = options?.writeOutDir ?? join(this.vaultDir, ".supremebrain", "compiled");
     return this.compiler.compileWithAdapters(space, adapters, {
       writeOutDir: outDir
     });

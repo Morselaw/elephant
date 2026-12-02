@@ -1,12 +1,13 @@
 {
-  "name": "@supremebrain/elephant",
+  "name": "@supremebrain/vault",
   "version": "0.1.0",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "bin": {
-    "elephant": "./dist/bin.js"
+    "supremebrain-vault": "./dist/bin.js",
+    "sbv": "./dist/bin.js"
   },
   "exports": {
     ".": {
@@ -20,11 +21,11 @@
     "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\""
   },
   "dependencies": {
-    "@supremebrain/elephant-adapter-claude-code": "workspace:*",
-    "@supremebrain/elephant-adapter-codex-cursor": "workspace:*",
-    "@supremebrain/elephant-adapter-hermes": "workspace:*",
-    "@supremebrain/elephant-core": "workspace:*",
-    "@supremebrain/elephant-mcp": "workspace:*",
-    "@supremebrain/elephant-ui": "workspace:*"
+    "@supremebrain/vault-adapter-claude-code": "workspace:*",
+    "@supremebrain/vault-adapter-codex-cursor": "workspace:*",
+    "@supremebrain/vault-adapter-hermes": "workspace:*",
+    "@supremebrain/vault-core": "workspace:*",
+    "@supremebrain/vault-mcp": "workspace:*",
+    "@supremebrain/vault-ui": "workspace:*"
   }
 }

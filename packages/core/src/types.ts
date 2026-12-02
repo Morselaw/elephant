@@ -183,7 +183,7 @@ export interface InstallReport {
   notes: string[];
 }
 
-export interface ElephantAdapter {
+export interface VaultAdapter {
   id: string;
   displayName: string;
   detect(): Promise<boolean>;

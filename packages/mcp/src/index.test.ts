@@ -4,13 +4,13 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { ElephantEngine } from "@supremebrain/elephant-core";
-import { createElephantMcpServer } from "./index.js";
+import { VaultEngine } from "@supremebrain/vault-core";
+import { createVaultMcpServer } from "./index.js";
 
 const tempDirs: string[] = [];
 
 function makeTempDir(): string {
-  const dir = mkdtempSync(join(tmpdir(), "elephant-mcp-test-"));
+  const dir = mkdtempSync(join(tmpdir(), "supremebrain-vault-mcp-test-"));
   tempDirs.push(dir);
   return dir;
 }
@@ -24,10 +24,10 @@ afterEach(() => {
 describe("MCP 5-tool server", () => {
   it("exposes all MCP tools and enforces L4 policy over MCP protocol", async () => {
     const dir = makeTempDir();
-    const engine = new ElephantEngine({ vaultDir: dir });
+    const engine = new VaultEngine({ vaultDir: dir });
     engine.initSpace("personal", "personal");
 
-    const server = createElephantMcpServer(engine);
+    const server = createVaultMcpServer(engine);
     const client = new Client({ name: "test-client", version: "0.1.0" });
     const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
 
@@ -40,17 +40,17 @@ describe("MCP 5-tool server", () => {
       const tools = await client.listTools();
       const toolNames = tools.tools.map((t) => t.name).sort();
       expect(toolNames).toEqual([
-        "elephant_handoff",
-        "elephant_read_file",
-        "elephant_recall",
-        "elephant_remember",
-        "elephant_status",
-        "elephant_write_file"
+        "vault_handoff",
+        "vault_read_file",
+        "vault_recall",
+        "vault_remember",
+        "vault_status",
+        "vault_write_file"
       ]);
 
       // Status
       const statusRes = await client.callTool({
-        name: "elephant_status",
+        name: "vault_status",
         arguments: { space: "personal" }
       });
       const statusJson = JSON.parse(
@@ -61,7 +61,7 @@ describe("MCP 5-tool server", () => {
 
       // Remember a fact -> diverted to pending_review
       const rememberRes = await client.callTool({
-        name: "elephant_remember",
+        name: "vault_remember",
         arguments: {
           space: "personal",
           category: "fact",
@@ -76,7 +76,7 @@ describe("MCP 5-tool server", () => {
 
       // Handoff
       const handoffRes = await client.callTool({
-        name: "elephant_handoff",
+        name: "vault_handoff",
         arguments: {
           space: "personal",
           summary: "MCP test handoff",
@@ -92,7 +92,7 @@ describe("MCP 5-tool server", () => {
 
       // Read file + Recall
       const readRes = await client.callTool({
-        name: "elephant_read_file",
+        name: "vault_read_file",
         arguments: { space: "personal", path: "IDENTITY.md" }
       });
       const readJson = JSON.parse(
@@ -102,7 +102,7 @@ describe("MCP 5-tool server", () => {
       expect(readJson.version).toBeTruthy();
 
       const recallRes = await client.callTool({
-        name: "elephant_recall",
+        name: "vault_recall",
         arguments: { space: "personal", query: "MCP test handoff" }
       });
       const recallJson = JSON.parse(

@@ -1,9 +1,9 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import {
-  ElephantError,
-  type ElephantEngine
-} from "@supremebrain/elephant-core";
+  VaultError,
+  type VaultEngine
+} from "@supremebrain/vault-core";
 import { z } from "zod";
 
 function jsonResult(data: unknown) {
@@ -18,7 +18,7 @@ function jsonResult(data: unknown) {
 }
 
 function errorResult(err: unknown) {
-  if (err instanceof ElephantError) {
+  if (err instanceof VaultError) {
     return {
       isError: true,
       content: [
@@ -47,15 +47,15 @@ function errorResult(err: unknown) {
   };
 }
 
-export function createElephantMcpServer(engine: ElephantEngine): McpServer {
+export function createVaultMcpServer(engine: VaultEngine): McpServer {
   const server = new McpServer({
-    name: "elephant",
+    name: "supremebrain-vault",
     version: "0.1.0"
   });
 
-  // 1. elephant_status
+  // 1. vault_status
   server.tool(
-    "elephant_status",
+    "vault_status",
     "Return active space metadata, vault version, pending review count, and file list.",
     {
       space: z.string().default("personal").describe("Space slug (e.g. 'personal', 'business', 'client/acme')")
@@ -69,9 +69,9 @@ export function createElephantMcpServer(engine: ElephantEngine): McpServer {
     }
   );
 
-  // 2. elephant_recall
+  // 2. vault_recall
   server.tool(
-    "elephant_recall",
+    "vault_recall",
     "SQL-walled FTS5 search over active memories and canonical Markdown files within a single space.",
     {
       space: z.string().default("personal").describe("Space slug to query (strictly SQL-walled)"),
@@ -92,9 +92,9 @@ export function createElephantMcpServer(engine: ElephantEngine): McpServer {
     }
   );
 
-  // 3. elephant_remember
+  // 3. vault_remember
   server.tool(
-    "elephant_remember",
+    "vault_remember",
     "Propose or store a memory through the L4 Write Policy engine. Facts from agents divert to pending_review; T3 inputs are screened and quarantined.",
     {
       space: z.string().default("personal").describe("Target space slug"),
@@ -127,9 +127,9 @@ export function createElephantMcpServer(engine: ElephantEngine): McpServer {
     }
   );
 
-  // 4a. elephant_read_file
+  // 4a. vault_read_file
   server.tool(
-    "elephant_read_file",
+    "vault_read_file",
     "Read a space-scoped canonical Markdown file (IDENTITY.md, VOICE.md, FACTS.md, DECISIONS.md, playbooks/*.skill.md) with its version hash.",
     {
       space: z.string().default("personal").describe("Space slug"),
@@ -144,16 +144,16 @@ export function createElephantMcpServer(engine: ElephantEngine): McpServer {
     }
   );
 
-  // 4b. elephant_write_file
+  // 4b. vault_write_file
   server.tool(
-    "elephant_write_file",
+    "vault_write_file",
     "Write to a space-scoped Markdown file with L4 policy enforcement and optimistic concurrency (expected_version). FACTS.md agent writes divert to pending_review; DECISIONS.md is append-only.",
     {
       space: z.string().default("personal").describe("Space slug"),
       path: z.string().describe("Relative vault path"),
       content: z.string().describe("Markdown content to write or append"),
       mode: z.enum(["replace", "append"]).optional().describe("Write mode ('append' required for DECISIONS.md)"),
-      expected_version: z.string().optional().describe("Optimistic concurrency hash from elephant_read_file"),
+      expected_version: z.string().optional().describe("Optimistic concurrency hash from vault_read_file"),
       actor_ref: z.string().optional().describe("Calling agent identifier"),
       source_quote: z.string().optional().describe("Optional provenance quote")
     },
@@ -177,9 +177,9 @@ export function createElephantMcpServer(engine: ElephantEngine): McpServer {
     }
   );
 
-  // 5. elephant_handoff
+  // 5. vault_handoff
   server.tool(
-    "elephant_handoff",
+    "vault_handoff",
     "Write a structured cross-agent session handoff note compiled into the very top of the next agent's context.",
     {
       space: z.string().default("personal").describe("Space slug"),
@@ -207,8 +207,8 @@ export function createElephantMcpServer(engine: ElephantEngine): McpServer {
   return server;
 }
 
-export async function startElephantMcpStdio(engine: ElephantEngine): Promise<McpServer> {
-  const server = createElephantMcpServer(engine);
+export async function startVaultMcpStdio(engine: VaultEngine): Promise<McpServer> {
+  const server = createVaultMcpServer(engine);
   const transport = new StdioServerTransport();
   await server.connect(transport);
   return server;

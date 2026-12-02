@@ -49,7 +49,7 @@ export function buildFtsMatchQuery(rawQuery: string): string | null {
   return tokens.map((t) => `"${t.replace(/"/g, '""')}"`).join(" OR ");
 }
 
-export class ElephantDB implements StorageAdapter {
+export class VaultDB implements StorageAdapter {
   public readonly dbPath: string;
   private readonly db: DatabaseSync;
   private inTransaction = false;

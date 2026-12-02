@@ -1,5 +1,5 @@
 {
-  "name": "@supremebrain/elephant-adapter-hermes",
+  "name": "@supremebrain/vault-adapter-hermes",
   "version": "0.1.0",
   "license": "MIT",
   "type": "module",
@@ -17,6 +17,6 @@
     "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\""
   },
   "dependencies": {
-    "@supremebrain/elephant-core": "workspace:*"
+    "@supremebrain/vault-core": "workspace:*"
   }
 }

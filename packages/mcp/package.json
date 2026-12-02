@@ -1,12 +1,12 @@
 {
-  "name": "@supremebrain/elephant-mcp",
+  "name": "@supremebrain/vault-mcp",
   "version": "0.1.0",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "bin": {
-    "elephant-mcp": "./dist/bin.js"
+    "supremebrain-vault-mcp": "./dist/bin.js"
   },
   "exports": {
     ".": {
@@ -21,7 +21,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.12.1",
-    "@supremebrain/elephant-core": "workspace:*",
+    "@supremebrain/vault-core": "workspace:*",
     "zod": "^3.24.2"
   }
 }

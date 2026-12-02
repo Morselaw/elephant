@@ -4,9 +4,9 @@ import { join } from "node:path";
 import type {
   CompiledFile,
   CompiledVaultInput,
-  ElephantAdapter,
-  InstallReport
-} from "@supremebrain/elephant-core";
+  InstallReport,
+  VaultAdapter
+} from "@supremebrain/vault-core";
 
 export const CLAUDE_MAX_TOKENS = 3000;
 const CHARS_PER_TOKEN = 4;
@@ -20,7 +20,7 @@ function truncateWithMarker(text: string, maxChars: number): string {
 }
 
 function buildContextMarkdown(input: CompiledVaultInput): string {
-  const header = `<!-- elephant_vault_version=${input.vault_version} space_id=${input.space.id} space_slug=${input.space.slug} -->`;
+  const header = `<!-- supremebrain_vault_version=${input.vault_version} space_id=${input.space.id} space_slug=${input.space.slug} -->`;
   const trustedMemories = input.active_memories.filter((m) => m.trust_tier !== "T3");
 
   const requiredSections: string[] = [header];
@@ -94,7 +94,7 @@ function buildContextMarkdown(input: CompiledVaultInput): string {
   return truncateWithMarker(output, CLAUDE_MAX_CHARS);
 }
 
-export const claudeCodeAdapter: ElephantAdapter = {
+export const claudeCodeAdapter: VaultAdapter = {
   id: "claude-code",
   displayName: "Claude Code",
 
@@ -106,7 +106,7 @@ export const claudeCodeAdapter: ElephantAdapter = {
   async compile(input: CompiledVaultInput): Promise<CompiledFile[]> {
     const additionalContext = buildContextMarkdown(input);
     const hookPayload = {
-      elephant_vault_version: input.vault_version,
+      supremebrain_vault_version: input.vault_version,
       space_id: input.space.id,
       space_slug: input.space.slug,
       hookSpecificOutput: {
@@ -135,7 +135,7 @@ export const claudeCodeAdapter: ElephantAdapter = {
 
     const vaultArg = options.vaultDir ? ` --dir "${options.vaultDir}"` : "";
     const spaceArg = options.spaceSlug ? ` --space "${options.spaceSlug}"` : "";
-    const hookCommand = `npx @supremebrain/elephant compile${vaultArg}${spaceArg} --stdout claude-code`;
+    const hookCommand = `npx @supremebrain/vault compile${vaultArg}${spaceArg} --stdout claude-code`;
 
     if (options.dryRun) {
       files.push({ targetPath: settingsPath, action: "skipped" });
@@ -171,10 +171,10 @@ export const claudeCodeAdapter: ElephantAdapter = {
     existing.hooks = hooks;
 
     const mcpServers = (existing.mcpServers as Record<string, unknown> | undefined) ?? {};
-    mcpServers.elephant = {
+    mcpServers["supremebrain-vault"] = {
       command: "npx",
       args: [
-        "@supremebrain/elephant",
+        "@supremebrain/vault",
         "mcp",
         ...(options.vaultDir ? ["--dir", options.vaultDir] : [])
       ]
@@ -183,7 +183,7 @@ export const claudeCodeAdapter: ElephantAdapter = {
 
     writeFileSync(settingsPath, `${JSON.stringify(existing, null, 2)}\n`, "utf8");
     files.push({ targetPath: settingsPath, action: existed ? "updated" : "created" });
-    notes.push("Registered Claude Code SessionStart hook and elephant MCP server.");
+    notes.push("Registered Claude Code SessionStart hook and SupremeBrain Vault MCP server.");
 
     return {
       adapterId: "claude-code",

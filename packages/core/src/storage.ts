@@ -10,8 +10,8 @@ import type {
 } from "./types.js";
 
 /**
- * Storage contract implemented by local SQLite (`ElephantDB`) in v0.1
- * and by Postgres + pgvector + RLS in hosted `Morselaw/elephant-cloud`.
+ * Storage contract implemented by local SQLite (`VaultDB`) in v0.1
+ * and by Postgres + pgvector + RLS in hosted `Morselaw/supremebrain-vault-cloud`.
  */
 export interface StorageAdapter {
   close(): void;

@@ -1,16 +1,16 @@
 import { resolve } from "node:path";
-import { claudeCodeAdapter } from "@supremebrain/elephant-adapter-claude-code";
-import { codexCursorAdapter } from "@supremebrain/elephant-adapter-codex-cursor";
-import { hermesAdapter } from "@supremebrain/elephant-adapter-hermes";
+import { claudeCodeAdapter } from "@supremebrain/vault-adapter-claude-code";
+import { codexCursorAdapter } from "@supremebrain/vault-adapter-codex-cursor";
+import { hermesAdapter } from "@supremebrain/vault-adapter-hermes";
 import {
-  ElephantEngine,
-  type ElephantAdapter,
-  type SpaceKind
-} from "@supremebrain/elephant-core";
-import { startElephantMcpStdio } from "@supremebrain/elephant-mcp";
-import { startReviewUiServer } from "@supremebrain/elephant-ui";
+  VaultEngine,
+  type SpaceKind,
+  type VaultAdapter
+} from "@supremebrain/vault-core";
+import { startVaultMcpStdio } from "@supremebrain/vault-mcp";
+import { startReviewUiServer } from "@supremebrain/vault-ui";
 
-export const CORE_ADAPTERS: ElephantAdapter[] = [
+export const CORE_ADAPTERS: VaultAdapter[] = [
   claudeCodeAdapter,
   codexCursorAdapter,
   hermesAdapter
@@ -57,15 +57,15 @@ function flagBool(flags: Record<string, string | boolean>, key: string): boolean
 }
 
 function printHelp(): void {
-  console.log(`Elephant v0.1 — Git + Firewall for Agent Memory
+  console.log(`SupremeBrain Vault v0.1 — Git + Firewall for Agent Memory
 
 Usage:
-  elephant init [--dir ./elephant-vault] [--space personal] [--port 4141] [--no-ui]
-  elephant compile [--dir ./elephant-vault] [--space personal] [--out <dir>] [--stdout <adapter>] [--rebuild-fts]
-  elephant sync [--dir ./elephant-vault] [--space personal] [--dry-run]
-  elephant handoff --summary "..." [--tasks "a,b"] [--files "x.ts,y.ts"] [--space personal] [--actor cli]
-  elephant review [--dir ./elephant-vault] [--port 4141]
-  elephant mcp [--dir ./elephant-vault]
+  supremebrain-vault init [--dir ./supremebrain-vault] [--space personal] [--port 4141] [--no-ui]
+  supremebrain-vault compile [--dir ./supremebrain-vault] [--space personal] [--out <dir>] [--stdout <adapter>] [--rebuild-fts]
+  supremebrain-vault sync [--dir ./supremebrain-vault] [--space personal] [--dry-run]
+  supremebrain-vault handoff --summary "..." [--tasks "a,b"] [--files "x.ts,y.ts"] [--space personal] [--actor cli]
+  supremebrain-vault review [--dir ./supremebrain-vault] [--port 4141]
+  supremebrain-vault mcp [--dir ./supremebrain-vault]
 `);
 }
 
@@ -77,12 +77,12 @@ export async function runCli(argv: string[]): Promise<number> {
     return 0;
   }
 
-  const vaultDir = resolve(flagString(flags, "dir", "./elephant-vault"));
+  const vaultDir = resolve(flagString(flags, "dir", "./supremebrain-vault"));
   const spaceSlug = flagString(flags, "space", "personal");
   const spaceKind = flagString(flags, "kind", "personal") as SpaceKind;
 
   if (command === "init") {
-    const engine = new ElephantEngine({ vaultDir });
+    const engine = new VaultEngine({ vaultDir });
     const space = engine.initSpace(spaceSlug, spaceKind);
 
     const detected: string[] = [];
@@ -94,7 +94,7 @@ export async function runCli(argv: string[]): Promise<number> {
 
     const compiled = await engine.compile(space.slug, CORE_ADAPTERS, { rebuildFts: true });
 
-    console.log(`Initialized Elephant vault at ${vaultDir}`);
+    console.log(`Initialized SupremeBrain Vault at ${vaultDir}`);
     console.log(`  Space: ${space.slug} (${space.id})`);
     console.log(`  Vault version: ${compiled.vault_version}`);
     console.log(
@@ -124,7 +124,7 @@ export async function runCli(argv: string[]): Promise<number> {
   }
 
   if (command === "compile") {
-    const engine = new ElephantEngine({ vaultDir });
+    const engine = new VaultEngine({ vaultDir });
     engine.initSpace(spaceSlug, spaceKind);
     const outDir = typeof flags.out === "string" ? resolve(flags.out) : undefined;
     const rebuildFts = flagBool(flags, "rebuild-fts") || true;
@@ -153,7 +153,7 @@ export async function runCli(argv: string[]): Promise<number> {
   }
 
   if (command === "sync") {
-    const engine = new ElephantEngine({ vaultDir });
+    const engine = new VaultEngine({ vaultDir });
     engine.initSpace(spaceSlug, spaceKind);
     const dryRun = flagBool(flags, "dry-run");
     const compiled = await engine.compile(spaceSlug, CORE_ADAPTERS, { rebuildFts: true });
@@ -191,7 +191,7 @@ export async function runCli(argv: string[]): Promise<number> {
       .filter(Boolean);
     const actorRef = flagString(flags, "actor", "cli");
 
-    const engine = new ElephantEngine({ vaultDir });
+    const engine = new VaultEngine({ vaultDir });
     engine.initSpace(spaceSlug, spaceKind);
     const res = engine.handoff({
       space: spaceSlug,
@@ -207,7 +207,7 @@ export async function runCli(argv: string[]): Promise<number> {
   }
 
   if (command === "review") {
-    const engine = new ElephantEngine({ vaultDir });
+    const engine = new VaultEngine({ vaultDir });
     engine.initSpace(spaceSlug, spaceKind);
     const port = Number(flagString(flags, "port", "4141"));
     const ui = await startReviewUiServer({
@@ -215,7 +215,7 @@ export async function runCli(argv: string[]): Promise<number> {
       adapters: CORE_ADAPTERS,
       port
     });
-    console.log(`Elephant Review Queue UI listening at ${ui.url}`);
+    console.log(`SupremeBrain Vault Review Queue UI listening at ${ui.url}`);
     process.on("SIGINT", async () => {
       await ui.close();
       engine.close();
@@ -225,9 +225,9 @@ export async function runCli(argv: string[]): Promise<number> {
   }
 
   if (command === "mcp") {
-    const engine = new ElephantEngine({ vaultDir });
+    const engine = new VaultEngine({ vaultDir });
     engine.initSpace(spaceSlug, spaceKind);
-    await startElephantMcpStdio(engine);
+    await startVaultMcpStdio(engine);
     return 0;
   }
 

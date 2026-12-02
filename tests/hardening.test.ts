@@ -3,17 +3,17 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
-  ElephantEngine,
+  VaultEngine,
   type StorageAdapter
 } from "../packages/core/src/index.js";
 import { MAX_BODY_BYTES, startReviewUiServer } from "../packages/ui/src/index.js";
 
 const tempDirs: string[] = [];
 
-function createTempVault(): { dir: string; engine: ElephantEngine } {
-  const dir = mkdtempSync(join(tmpdir(), "elephant-hardening-"));
+function createTempVault(): { dir: string; engine: VaultEngine } {
+  const dir = mkdtempSync(join(tmpdir(), "supremebrain-vault-hardening-"));
   tempDirs.push(dir);
-  const engine = new ElephantEngine({ vaultDir: dir });
+  const engine = new VaultEngine({ vaultDir: dir });
   return { dir, engine };
 }
 
@@ -85,6 +85,15 @@ describe("Local MVP Hardening & StorageAdapter", () => {
 
     const ui = await startReviewUiServer({ engine, port: 0 });
     try {
+      // 0. UI renders SupremeBrain Vault branding & copyright footer without Elephant branding
+      const homeRes = await fetch(`${ui.url}/`);
+      expect(homeRes.status).toBe(200);
+      const html = await homeRes.text();
+      expect(html).toContain("SupremeBrain Vault");
+      expect(html).toContain("vault.supremebrain.com");
+      expect(html).toContain("SupremeBrain.com. All Rights Reserved.");
+      expect(html.toLowerCase()).not.toContain("elephant");
+
       // 1. Cross-origin POST must be blocked with 403 forbidden_origin
       const evilRes = await fetch(`${ui.url}/api/spaces`, {
         method: "POST",

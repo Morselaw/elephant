@@ -5,9 +5,9 @@ import type { StorageAdapter } from "./storage.js";
 import type {
   CompiledFile,
   CompiledVaultInput,
-  ElephantAdapter,
   HandoffPayload,
-  Space
+  Space,
+  VaultAdapter
 } from "./types.js";
 import type { VaultManager } from "./vault.js";
 
@@ -73,8 +73,8 @@ export function computeVaultVersion(input: Omit<CompiledVaultInput, "vault_versi
 export function mergeManagedBlock(
   existingContent: string | null,
   blockContent: string,
-  startMarker = "<!-- ELEPHANT:START -->",
-  endMarker = "<!-- ELEPHANT:END -->"
+  startMarker = "<!-- SUPREMEBRAIN-VAULT:START -->",
+  endMarker = "<!-- SUPREMEBRAIN-VAULT:END -->"
 ): string {
   const wrapped = `${startMarker}\n${blockContent.trimEnd()}\n${endMarker}`;
   if (!existingContent || existingContent.trim().length === 0) {
@@ -148,7 +148,7 @@ export class PushCompiler {
 
   public async compileWithAdapters(
     space: Space,
-    adapters: ElephantAdapter[],
+    adapters: VaultAdapter[],
     options?: { writeOutDir?: string }
   ): Promise<{
     vault_version: string;

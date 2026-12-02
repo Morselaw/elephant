@@ -1,5 +1,5 @@
 import { computeVaultVersion, mergeManagedBlock } from "./compiler.js";
-import type { CompiledVaultInput, ElephantAdapter } from "./types.js";
+import type { CompiledVaultInput, VaultAdapter } from "./types.js";
 
 export interface ConformanceResult {
   adapterId: string;
@@ -10,16 +10,16 @@ export interface ConformanceResult {
 const T3_CANARY = "T3_UNTRUSTED_CANARY_DO_NOT_COMPILE_9f8a7b";
 
 /**
- * Conformance test suite for any ElephantAdapter (per CONTRIBUTING_AGENTS.md).
+ * Conformance test suite for any VaultAdapter (per CONTRIBUTING_AGENTS.md).
  * Verifies:
  * 1. T3 isolation (untrusted T3 records never appear in compiled output)
- * 2. Header stamp (`elephant_vault_version` and `space_id` present)
+ * 2. Header stamp (`supremebrain_vault_version` and `space_id` present)
  * 3. Deterministic compilation (identical input -> identical output)
  * 4. Managed marker non-destructive merge (if adapter declares managedMarkers)
  * 5. Dry-run install safety
  */
 export async function runAdapterConformanceSuite(
-  adapter: ElephantAdapter
+  adapter: VaultAdapter
 ): Promise<ConformanceResult> {
   const checks: Array<{ name: string; passed: boolean; message?: string }> = [];
 

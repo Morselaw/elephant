@@ -10,8 +10,8 @@ import {
   hermesAdapter
 } from "../adapters/hermes/src/index.js";
 import {
-  ElephantEngine,
   PolicyError,
+  VaultEngine,
   VersionConflictError
 } from "../packages/core/src/index.js";
 import { startReviewUiServer } from "../packages/ui/src/index.js";
@@ -20,10 +20,10 @@ const CORE_ADAPTERS = [claudeCodeAdapter, codexCursorAdapter, hermesAdapter];
 
 const tempDirs: string[] = [];
 
-function createTempVault(): { dir: string; engine: ElephantEngine } {
-  const dir = mkdtempSync(join(tmpdir(), "elephant-test-"));
+function createTempVault(): { dir: string; engine: VaultEngine } {
+  const dir = mkdtempSync(join(tmpdir(), "supremebrain-vault-test-"));
   tempDirs.push(dir);
-  const engine = new ElephantEngine({ vaultDir: dir });
+  const engine = new VaultEngine({ vaultDir: dir });
   return { dir, engine };
 }
 
@@ -34,7 +34,7 @@ afterEach(() => {
   }
 });
 
-describe("Elephant v0.1 Acceptance Criteria (E-01 through E-06)", () => {
+describe("SupremeBrain Vault v0.1 Acceptance Criteria (E-01 through E-06)", () => {
   it("E-01 (Space Wall): querying matter-a returns zero rows from matter-b across SQL and FTS5", () => {
     const { engine } = createTempVault();
     try {
@@ -102,7 +102,7 @@ describe("Elephant v0.1 Acceptance Criteria (E-01 through E-06)", () => {
       engine.initSpace("personal", "personal");
       const initialFacts = engine.readFile({ space: "personal", path: "FACTS.md" }).content;
 
-      // 1. Agent elephant_remember(category='fact') -> pending_review, FACTS.md unchanged
+      // 1. Agent vault_remember(category='fact') -> pending_review, FACTS.md unchanged
       const remRes = engine.remember({
         space: "personal",
         category: "fact",
@@ -115,7 +115,7 @@ describe("Elephant v0.1 Acceptance Criteria (E-01 through E-06)", () => {
       expect(remRes.status).toBe("pending_review");
       expect(engine.readFile({ space: "personal", path: "FACTS.md" }).content).toBe(initialFacts);
 
-      // 2. Agent elephant_write_file('FACTS.md') -> pending_review, FACTS.md unchanged
+      // 2. Agent vault_write_file('FACTS.md') -> pending_review, FACTS.md unchanged
       const wfRes = engine.writeFile({
         space: "personal",
         path: "FACTS.md",
@@ -374,7 +374,7 @@ describe("Elephant v0.1 Acceptance Criteria (E-01 through E-06)", () => {
         actor_ref: "claude-code"
       });
 
-      const outDir = join(dir, ".elephant", "compiled");
+      const outDir = join(dir, ".supremebrain", "compiled");
       const first = await engine.compile("personal", CORE_ADAPTERS, {
         writeOutDir: outDir,
         rebuildFts: true

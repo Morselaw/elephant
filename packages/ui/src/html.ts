@@ -5,7 +5,7 @@ export function renderUiHtml(vaultDir: string): string {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Elephant — Shared Memory Your AI Assistants Can't Corrupt</title>
+  <title>SupremeBrain Vault — Shared AI Memory &amp; Governance Controller</title>
   <style>
     :root {
       --bg: #f6f7fb;
@@ -746,19 +746,20 @@ export function renderUiHtml(vaultDir: string): string {
       margin: 0;
     }
 
-    /* Elephant Cloud Conversion Card (Sky + Whimsical Elephant Cloud) */
+    /* SupremeBrain Cloud Conversion Card (Neural Vault Sync Matrix) */
     .cloud-banner {
-      background: linear-gradient(160deg, #eff6ff 0%, #e0f2fe 48%, #eef2ff 100%);
-      border: 1px solid #bae6fd;
+      background: linear-gradient(145deg, #0f172a 0%, #1e1b4b 52%, #0c4a6e 100%);
+      border: 1px solid #334155;
       border-radius: 24px;
-      padding: 28px 32px;
-      box-shadow: 0 18px 40px -18px rgba(14, 116, 144, 0.24);
+      padding: 30px 32px;
+      box-shadow: 0 22px 48px -18px rgba(15, 23, 42, 0.55);
       display: grid;
-      grid-template-columns: 1.05fr 1.15fr;
+      grid-template-columns: 1.1fr 1fr;
       gap: 28px;
       align-items: center;
       position: relative;
       overflow: hidden;
+      color: #f8fafc;
     }
     @media (max-width: 900px) {
       .cloud-banner { grid-template-columns: 1fr; padding: 24px; }
@@ -774,75 +775,91 @@ export function renderUiHtml(vaultDir: string): string {
       font-weight: 700;
       padding: 6px 12px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.92);
-      border: 1px solid #bae6fd;
-      color: #0f172a;
-      box-shadow: 0 2px 6px rgba(14, 116, 144, 0.08);
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      color: #f1f5f9;
+      backdrop-filter: blur(6px);
     }
-    .elephant-cloud-wrap {
-      position: relative;
-      width: 100%;
-      max-width: 490px;
-      margin: 0 auto;
-      display: grid;
-      place-items: center;
-    }
-    .elephant-cloud-svg {
-      width: 100%;
-      height: auto;
-      display: block;
-      filter: drop-shadow(0 18px 28px rgba(56, 189, 248, 0.25));
-    }
-    @media (prefers-reduced-motion: no-preference) {
-      .elephant-cloud-wrap {
-        animation: cloudDrift 6s ease-in-out infinite;
-      }
-    }
-    @keyframes cloudDrift {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-6px); }
-    }
-    .elephant-cloud-overlay {
-      position: absolute;
-      inset: 0;
+    .sb-cloud-stage {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 20px;
+      padding: 20px 22px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
       text-align: center;
-      padding: 46px 136px 52px 72px;
-      gap: 6px;
-      pointer-events: none;
+      gap: 12px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
-    .elephant-cloud-overlay > * {
-      pointer-events: auto;
+    .sb-cloud-svg {
+      width: 100%;
+      max-width: 380px;
+      height: auto;
+      display: block;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .sb-cloud-pulse {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: ringBreath 3.4s ease-in-out infinite;
+      }
     }
     .cloud-card-title {
-      font-size: 1.02rem;
+      font-size: 1.08rem;
       font-weight: 800;
-      color: #0c4a6e;
+      color: #ffffff;
       letter-spacing: -0.01em;
     }
     .cloud-card-desc {
-      font-size: 0.82rem;
-      color: #334155;
-      line-height: 1.4;
-      max-width: 245px;
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      line-height: 1.45;
+      max-width: 310px;
+    }
+    .cloud-card-desc code {
+      background: rgba(255, 255, 255, 0.12);
+      padding: 2px 6px;
+      border-radius: 6px;
+      color: #7dd3fc;
+      font-family: var(--mono);
+      font-size: 0.78rem;
     }
     .btn-cloud {
-      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
       color: #ffffff;
       border-color: transparent;
       border-radius: 999px;
-      padding: 9px 18px;
-      font-size: 0.86rem;
-      box-shadow: 0 8px 20px -4px rgba(79, 70, 229, 0.42);
+      padding: 10px 20px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      box-shadow: 0 10px 24px -4px rgba(56, 189, 248, 0.38);
       margin-top: 2px;
     }
     .btn-cloud:hover {
-      background: linear-gradient(135deg, #0369a1, #4338ca);
+      background: linear-gradient(135deg, #0ea5e9, #4f46e5);
       border-color: transparent;
       transform: translateY(-1px);
+    }
+    .site-footer {
+      text-align: center;
+      padding: 18px 12px 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .site-footer a {
+      color: var(--brand);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .site-footer a:hover {
+      text-decoration: underline;
     }
 
     /* Newly Approved Fact Highlight */
@@ -1001,25 +1018,20 @@ export function renderUiHtml(vaultDir: string): string {
   <header class="topbar">
     <div class="brand">
       <div class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 36 36" width="26" height="26" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <!-- Left & Right Ears -->
-          <path d="M9.5 11C5.2 11 3 14.5 3.4 19.2C3.8 23.4 6.5 25.6 9.6 24.4C10.4 24.1 11 23.3 11.2 22.3L11.5 13C11.4 11.8 10.6 11 9.5 11Z" fill="rgba(255,255,255,0.88)"/>
-          <path d="M26.5 11C30.8 11 33 14.5 32.6 19.2C32.2 23.4 29.5 25.6 26.4 24.4C25.6 24.1 25 23.3 24.8 22.3L24.5 13C24.6 11.8 25.4 11 26.5 11Z" fill="rgba(255,255,255,0.88)"/>
-          <!-- Head Dome & Curved Trunk -->
-          <path d="M18 7.5C12.9 7.5 9.8 11.1 9.8 16.2C9.8 20.6 12.1 23.6 15.1 24.5V27.6C15.1 29.9 16.8 31.5 19.1 31.5C21.1 31.5 22.6 30.3 22.8 28.5C22.9 27.6 22.2 27 21.4 27C20.6 27 20.1 27.5 19.9 28.1C19.7 28.6 19.4 28.9 18.9 28.9C18.2 28.9 17.8 28.4 17.8 27.6V24.8C17.9 24.8 18 24.8 18 24.8C22.8 24.8 26.2 21.4 26.2 16.2C26.2 11.1 23.1 7.5 18 7.5Z" fill="#ffffff"/>
-          <!-- Tusks -->
-          <path d="M13.3 22.3C12.3 23.6 11.9 25.2 12.6 26.4C13.6 25.7 14.3 24.5 14.6 23.2" fill="#e0e7ff"/>
-          <path d="M22.7 22.3C23.7 23.6 24.1 25.2 23.4 26.4C22.4 25.7 21.7 24.5 21.4 23.2" fill="#e0e7ff"/>
-          <!-- Friendly Eyes -->
-          <circle cx="14.6" cy="16.4" r="1.45" fill="#312e81"/>
-          <circle cx="21.4" cy="16.4" r="1.45" fill="#312e81"/>
-          <circle cx="15.05" cy="15.95" r="0.45" fill="#ffffff"/>
-          <circle cx="21.85" cy="15.95" r="0.45" fill="#ffffff"/>
+        <svg viewBox="0 0 36 36" width="24" height="24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Geometric Octagonal Vault Shield -->
+          <path d="M18 3.5L29.5 8.5V18.2C29.5 24.9 24.6 30.6 18 32.5C11.4 30.6 6.5 24.9 6.5 18.2V8.5L18 3.5Z" stroke="#ffffff" stroke-width="2.2" fill="rgba(255,255,255,0.12)" stroke-linejoin="round"/>
+          <!-- Neural Vault Core Nodes -->
+          <circle cx="18" cy="14" r="3" fill="#ffffff"/>
+          <circle cx="12.5" cy="21" r="2" fill="#a5f3fc"/>
+          <circle cx="23.5" cy="21" r="2" fill="#6ee7b7"/>
+          <path d="M18 17V24.5M18 16.5L13.8 19.8M18 16.5L22.2 19.8" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+          <rect x="16" y="23.5" width="4" height="3.2" rx="1" fill="#ffffff"/>
         </svg>
       </div>
       <div>
-        <div class="brand-title">Elephant</div>
-        <div class="brand-sub">Shared AI Memory · Local &amp; Private</div>
+        <div class="brand-title">SupremeBrain Vault</div>
+        <div class="brand-sub">Shared AI Memory &amp; Governance · supremebrain.com</div>
       </div>
     </div>
     <div class="top-actions">
@@ -1035,12 +1047,12 @@ export function renderUiHtml(vaultDir: string): string {
       <div>
         <div class="eyebrow">
           <span class="eyebrow-dot" aria-hidden="true"></span>
-          <span>Elephant Never Forgets</span>
+          <span>SupremeBrain Vault · L4 Write Controller</span>
         </div>
-        <h1>Stop repeating yourself to every AI you use.</h1>
+        <h1>One governed memory vault for every AI you run.</h1>
         <p>
-          Claude, Cursor, ChatGPT, and Hermes all forget what the others know — and can accidentally save wrong assumptions.
-          Whether you're on your <strong>phone or desktop</strong>, Elephant keeps <strong>one shared notebook</strong> that every AI reads, while putting <strong>you</strong> in charge of approving every new fact.
+          Claude, Cursor, Codex, and Hermes all forget what the others know — and can silently write wrong assumptions.
+          Whether you're on your <strong>phone or desktop</strong>, <strong>SupremeBrain Vault</strong> keeps <strong>one plain-Markdown vault</strong> that every AI shares, while putting <strong>you</strong> in charge of approving every new fact.
         </p>
         <div class="hero-cta">
           <button type="button" id="btn-hero-tour" class="btn-primary">Take the 30-Second Tour</button>
@@ -1048,13 +1060,13 @@ export function renderUiHtml(vaultDir: string): string {
         </div>
       </div>
 
-      <!-- Motion Graphic: How Elephant Works -->
+      <!-- Motion Graphic: How SupremeBrain Vault Works -->
       <div class="motion-stage" id="motion-stage">
         <div class="motion-header">
-          <span class="motion-title">Live Flow: How Elephant Protects Your Memory</span>
+          <span class="motion-title">Live Flow: SupremeBrain Vault Firewall</span>
           <button type="button" id="btn-motion-toggle" class="motion-toggle">Pause motion</button>
         </div>
-        <svg class="flow-svg" viewBox="0 0 520 220" role="img" aria-label="Diagram showing AI assistants proposing facts to the Elephant Approval Shield, untrusted web spam being blocked, and approved facts syncing to your shared memory notebook.">
+        <svg class="flow-svg" viewBox="0 0 520 220" role="img" aria-label="Diagram showing AI assistants proposing facts to the SupremeBrain Vault Approval Controller, untrusted web spam being blocked, and approved facts syncing to your shared Markdown vault.">
           <defs>
             <linearGradient id="shieldGrad" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stop-color="#4f46e5" />
@@ -1094,10 +1106,10 @@ export function renderUiHtml(vaultDir: string): string {
             <text x="44" y="145" font-size="12" font-weight="700" fill="#0f172a">Hermes</text>
           </g>
 
-          <!-- Center Node: Elephant Approval Shield -->
+          <!-- Center Node: SupremeBrain Vault Approval Controller -->
           <circle class="shield-ring" cx="266" cy="96" r="42" fill="none" stroke="#4f46e5" stroke-width="2" />
           <rect x="228" y="60" width="76" height="72" rx="18" fill="url(#shieldGrad)" />
-          <text x="266" y="92" text-anchor="middle" font-size="12" font-weight="800" fill="#ffffff">YOU</text>
+          <text x="266" y="92" text-anchor="middle" font-size="11.5" font-weight="800" fill="#ffffff">SB VAULT</text>
           <text x="266" y="109" text-anchor="middle" font-size="10" font-weight="600" fill="#e0e7ff">1-Click OK</text>
 
           <!-- Bottom Blocked Tag -->
@@ -1123,12 +1135,12 @@ export function renderUiHtml(vaultDir: string): string {
     <!-- Prominent Manifesto Spotlight -->
     <section class="manifesto" aria-label="Mission statement">
       <p>
-        It's time you made all of your AI systems <em>"super intelligent"</em> with a combined agent memory and harness layer that serves you, and not the other way around.
+        Built by <em>SupremeBrain.com</em>: take command of every AI you run with a combined memory vault and deterministic controller that serves you — and not the other way around.
       </p>
     </section>
 
-    <!-- 3 Plain-English Benefits -->
-    <section class="benefits" aria-label="What problems Elephant solves">
+    <!-- 4 Plain-English Benefits -->
+    <section class="benefits" aria-label="What problems SupremeBrain Vault solves">
       <article class="benefit-card">
         <div class="benefit-icon" style="background:var(--brand-soft);color:var(--brand);" aria-hidden="true">🔁</div>
         <h3>Never repeat yourself</h3>
@@ -1142,12 +1154,12 @@ export function renderUiHtml(vaultDir: string): string {
       <article class="benefit-card">
         <div class="benefit-icon" style="background:var(--amber-soft);color:var(--amber);" aria-hidden="true">🧱</div>
         <h3>Separate rooms for private work</h3>
-        <p>Keep Personal, Business, and Client memories behind strict walls so details from one client can never leak into another conversation.</p>
+        <p>Keep Personal, Business, and Client memories behind strict SQL walls so details from one client can never leak into another conversation.</p>
       </article>
       <article class="benefit-card">
         <div class="benefit-icon" style="background:#f3e8ff;color:#7c3aed;" aria-hidden="true">📱</div>
         <h3>Cross-platform: Phone &amp; Desktop</h3>
-        <p>Keep your AI memory in sync across mobile and desktop environments — run 100% locally today, or connect every device with Elephant Cloud.</p>
+        <p>Keep your AI memory in sync across mobile and desktop environments — run 100% locally today, or connect every device with SupremeBrain Cloud.</p>
       </article>
     </section>
 
@@ -1229,7 +1241,7 @@ export function renderUiHtml(vaultDir: string): string {
       <div class="panel-header">
         <div>
           <h2 id="brain-heading">What Your Agents See Right Now (Live Sync Preview)</h2>
-          <p class="panel-sub">Click an agent below to inspect the exact budget-safe briefing Elephant pushes into it at session start.</p>
+          <p class="panel-sub">Click an agent below to inspect the exact budget-safe briefing SupremeBrain Vault pushes into it at session start.</p>
         </div>
         <span id="brain-stamp" class="badge badge-emerald">Synced</span>
       </div>
@@ -1246,15 +1258,15 @@ export function renderUiHtml(vaultDir: string): string {
       </div>
     </section>
 
-    <!-- Elephant Cloud Cross-Device Upgrade Card -->
-    <section class="cloud-banner" aria-label="Elephant Cloud">
+    <!-- SupremeBrain Cloud Cross-Device Upgrade Card -->
+    <section class="cloud-banner" aria-label="SupremeBrain Cloud">
       <div>
-        <div class="eyebrow" style="margin-bottom:10px;background:rgba(255,255,255,0.85);color:#0369a1;">
-          <span>☁️ Elephant Cloud · Phone ↔ Desktop</span>
+        <div class="eyebrow" style="margin-bottom:10px;background:rgba(56,189,248,0.16);color:#7dd3fc;">
+          <span>☁️ SupremeBrain Cloud · Phone ↔ Desktop</span>
         </div>
-        <h2 style="margin:0 0 10px;font-size:1.45rem;letter-spacing:-0.02em;color:#0c4a6e;">Ready to Take Elephant Everywhere?</h2>
-        <p style="margin:0;color:#334155;font-size:0.96rem;line-height:1.6;">
-          While you can host your own local vault for free, you can upgrade to hosted <strong>Elephant Cloud</strong> when you're ready to coordinate your personal bot fleet across platforms, or run walled client spaces for a team or law firm.
+        <h2 style="margin:0 0 10px;font-size:1.5rem;letter-spacing:-0.02em;color:#ffffff;">Take SupremeBrain Vault Everywhere</h2>
+        <p style="margin:0;color:#cbd5e1;font-size:0.96rem;line-height:1.6;">
+          Run your local vault free forever, or upgrade to hosted <strong style="color:#ffffff;">SupremeBrain Cloud</strong> to coordinate your personal bot fleet across devices or enforce ethical-walled client spaces for teams and law firms.
         </p>
         <div class="cloud-tiers">
           <span class="tier-pill">Solo Cloud · $15/mo</span>
@@ -1263,100 +1275,39 @@ export function renderUiHtml(vaultDir: string): string {
         </div>
       </div>
 
-      <!-- Whimsical Sky-Cloud Shaped Like an Elephant -->
-      <div class="elephant-cloud-wrap">
-        <svg class="elephant-cloud-svg" viewBox="0 0 500 300" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Whimsical sky cloud shaped like an elephant">
+      <!-- Neural Cloud Sync Matrix Card -->
+      <div class="sb-cloud-stage">
+        <svg class="sb-cloud-svg" viewBox="0 0 380 155" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SupremeBrain Cloud encrypted sync hub connecting phone, desktop, and remote MCP clients.">
           <defs>
-            <linearGradient id="eleCloudGrad" x1="250" y1="22" x2="250" y2="280" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#ffffff" />
-              <stop offset="72%" stop-color="#f8fcff" />
-              <stop offset="100%" stop-color="#dbeafe" />
+            <linearGradient id="sbHubGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#38bdf8" />
+              <stop offset="100%" stop-color="#6366f1" />
             </linearGradient>
-            <linearGradient id="eleEarGrad" x1="320" y1="75" x2="320" y2="190" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#f0f9ff" />
-              <stop offset="100%" stop-color="#e0f2fe" />
-            </linearGradient>
-            <filter id="cloudHalo" x="-15%" y="-15%" width="130%" height="130%">
-              <feGaussianBlur stdDeviation="6.5" />
-            </filter>
-            <filter id="cloudSoftEdge" x="-8%" y="-8%" width="116%" height="116%">
-              <feGaussianBlur stdDeviation="1.9" />
-            </filter>
-            <path id="eleCloudShape" d="
-              M 62 192
-              C 42 178, 42 142, 62 124
-              C 60 92, 86 64, 122 64
-              C 138 42, 174 28, 212 32
-              C 246 22, 290 32, 316 58
-              C 332 48, 362 46, 386 60
-              C 414 76, 428 106, 424 138
-              C 438 148, 456 152, 464 140
-              C 470 130, 482 134, 482 146
-              C 482 172, 458 192, 428 188
-              C 412 186, 400 176, 394 166
-              C 388 188, 374 210, 354 222
-              L 354 264
-              C 354 278, 316 278, 316 264
-              L 316 236
-              C 286 244, 246 244, 218 238
-              L 142 238
-              L 142 264
-              C 142 278, 104 278, 104 264
-              L 104 228
-              C 82 222, 70 208, 62 192 Z
-            " />
           </defs>
-
-          <!-- Sky sparkles & cloud puffs -->
-          <circle cx="48" cy="52" r="4" fill="#bae6fd" opacity="0.85" />
-          <circle cx="452" cy="48" r="5" fill="#c7d2fe" opacity="0.85" />
-          <circle cx="478" cy="116" r="4" fill="#7dd3fc" opacity="0.8" />
-          <circle cx="488" cy="100" r="2.5" fill="#a5b4fc" opacity="0.8" />
-
-          <!-- Little Elephant Tail on far left (soft billowy) -->
-          <g filter="url(#cloudSoftEdge)">
-            <path d="M 52 162 C 30 170, 22 188, 28 202" stroke="#ffffff" stroke-width="7" stroke-linecap="round" fill="none" />
-            <circle cx="29" cy="206" r="9" fill="#ffffff" />
-          </g>
-
-          <!-- Back Cloud Legs (soft billowy depth behind main body) -->
-          <g filter="url(#cloudSoftEdge)">
-            <path d="M 148 228 L 148 264 C 148 276, 178 276, 178 264 L 178 228 Z" fill="#e0f2fe" />
-            <path d="M 300 228 L 300 264 C 300 276, 330 276, 330 264 L 330 228 Z" fill="#e0f2fe" />
-          </g>
-
-          <!-- Fuzzy Outer Cloud Halo -->
-          <use href="#eleCloudShape" fill="#ffffff" stroke="#bae6fd" stroke-width="10" filter="url(#cloudHalo)" opacity="0.85" />
-
-          <!-- Main Billowy Elephant Cloud Body (soft feathered edge, no hard outline) -->
-          <use href="#eleCloudShape" fill="url(#eleCloudGrad)" filter="url(#cloudSoftEdge)" />
-
-          <!-- Iconic Large Fluffy Elephant Ear (soft billowy edge) -->
-          <path d="
-            M 342 82
-            C 316 74, 296 94, 300 122
-            C 292 140, 302 166, 322 172
-            C 338 176, 354 164, 358 146
-          " fill="url(#eleEarGrad)" stroke="#bae6fd" stroke-width="3" stroke-linecap="round" filter="url(#cloudSoftEdge)" opacity="0.9" />
-
-          <!-- Cute Curved Ivory Tusk beneath trunk base -->
-          <path d="M 398 158 C 412 164, 422 162, 430 152 C 420 172, 404 176, 392 166 Z" fill="#fef3c7" stroke="#fcd34d" stroke-width="1.5" stroke-linejoin="round" />
-
-          <!-- Expressive Elephant Eye & Rosy Cheek -->
-          <circle cx="388" cy="116" r="5" fill="#0c4a6e" />
-          <circle cx="389.8" cy="114.2" r="1.7" fill="#ffffff" />
-          <ellipse cx="378" cy="132" rx="8" ry="4.5" fill="#fbcfe8" opacity="0.72" />
-
-          <!-- Cute Cloud Toenails on front & back legs -->
-          <path d="M 112 271 Q 116 266 120 271 M 124 272 Q 128 267 132 272" stroke="#bae6fd" stroke-width="2" stroke-linecap="round" />
-          <path d="M 324 271 Q 328 266 332 271 M 336 272 Q 340 267 344 272" stroke="#bae6fd" stroke-width="2" stroke-linecap="round" />
+          <!-- Sync Links -->
+          <path d="M84 44 L160 76 M84 112 L160 82 M296 44 L220 76 M296 112 L220 82" stroke="rgba(125,211,252,0.45)" stroke-width="2" stroke-dasharray="4 4" />
+          <!-- Left Nodes -->
+          <rect x="14" y="24" width="76" height="36" rx="10" fill="rgba(255,255,255,0.08)" stroke="rgba(148,163,184,0.35)" />
+          <text x="52" y="46" text-anchor="middle" font-size="11" font-weight="700" fill="#e2e8f0">Desktop</text>
+          <rect x="14" y="96" width="76" height="36" rx="10" fill="rgba(255,255,255,0.08)" stroke="rgba(148,163,184,0.35)" />
+          <text x="52" y="118" text-anchor="middle" font-size="11" font-weight="700" fill="#e2e8f0">Mobile</text>
+          <!-- Right Nodes -->
+          <rect x="290" y="24" width="76" height="36" rx="10" fill="rgba(255,255,255,0.08)" stroke="rgba(148,163,184,0.35)" />
+          <text x="328" y="46" text-anchor="middle" font-size="11" font-weight="700" fill="#e2e8f0">OAuth MCP</text>
+          <rect x="290" y="96" width="76" height="36" rx="10" fill="rgba(255,255,255,0.08)" stroke="rgba(148,163,184,0.35)" />
+          <text x="328" y="118" text-anchor="middle" font-size="11" font-weight="700" fill="#e2e8f0">Team Spaces</text>
+          <!-- Central SupremeBrain Vault Hub -->
+          <circle class="sb-cloud-pulse" cx="190" cy="78" r="40" fill="none" stroke="rgba(56,189,248,0.5)" stroke-width="2" />
+          <rect x="152" y="42" width="76" height="72" rx="18" fill="url(#sbHubGrad)" />
+          <path d="M190 54L206 61V74C206 83.5 199 91.5 190 94C181 91.5 174 83.5 174 74V61L190 54Z" fill="rgba(255,255,255,0.18)" stroke="#ffffff" stroke-width="1.8"/>
+          <circle cx="190" cy="72" r="4" fill="#ffffff"/>
+          <path d="M190 76V83" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+          <text x="190" y="106" text-anchor="middle" font-size="8.5" font-weight="800" fill="#f8fafc">AES-256-GCM</text>
         </svg>
 
-        <div class="elephant-cloud-overlay">
-          <div class="cloud-card-title">Elephant Cloud</div>
-          <div class="cloud-card-desc">Hosted MCP (<code>mcp.supremebrain.com</code>), per-vault encryption at rest &amp; instant phone ↔ desktop sync.</div>
-          <a href="https://elephant.supremebrain.com" target="_blank" rel="noopener noreferrer" class="btn btn-cloud">Explore Elephant Cloud →</a>
-        </div>
+        <div class="cloud-card-title">SupremeBrain Vault Cloud</div>
+        <div class="cloud-card-desc">Hosted MCP (<code>mcp.supremebrain.com</code>), per-vault encryption at rest &amp; instant phone ↔ desktop sync.</div>
+        <a href="https://vault.supremebrain.com" target="_blank" rel="noopener noreferrer" class="btn btn-cloud">Explore SupremeBrain Vault Cloud →</a>
       </div>
     </section>
 
@@ -1378,12 +1329,17 @@ export function renderUiHtml(vaultDir: string): string {
         <pre class="code-box" id="snippet-code"></pre>
       </div>
     </details>
+
+    <footer class="site-footer">
+      <span>© 2026 SupremeBrain.com. All Rights Reserved.</span>
+      <span><a href="https://supremebrain.com" target="_blank" rel="noopener noreferrer">SupremeBrain.com</a> · <a href="https://vault.supremebrain.com" target="_blank" rel="noopener noreferrer">vault.supremebrain.com</a></span>
+    </footer>
   </main>
 
   <!-- Native Modal Dialog for 30-Second Guided Tour -->
   <dialog id="tour-dialog" closedby="any" aria-labelledby="tour-title">
     <div class="dialog-head">
-      <h1 id="tour-title">Welcome to Elephant (30-Second Tour)</h1>
+      <h1 id="tour-title">Welcome to SupremeBrain Vault (30-Second Tour)</h1>
       <button type="button" id="btn-tour-close" class="btn-ghost" aria-label="Close tour">✕</button>
     </div>
     <div class="dialog-body">
@@ -1475,25 +1431,25 @@ export function renderUiHtml(vaultDir: string): string {
 
     const TOUR_STEPS = [
       {
-        title: "1. Why do you even need Elephant?",
+        title: "1. Why do you need SupremeBrain Vault?",
         body: "When you use AI across multiple tools (Claude, Cursor, ChatGPT, Hermes) and across both your phone and desktop, each one lives in its own silo. You end up re-explaining your preferences, clients, and projects over and over — and if an AI guesses something wrong, it silently sticks in its memory."
       },
       {
         title: "2. You stay in control with 1-Click Approval",
-        body: "Elephant sits between your AI assistants and your personal notebook on your computer. When an AI learns a new fact, it drops a card into your Approval Inbox with the exact quote it came from. You click Approve (or Dismiss) in one second."
+        body: "SupremeBrain Vault sits between your AI assistants and your personal Markdown vault on your computer. When an AI learns a new fact, it drops a card into your Approval Inbox with the exact quote it came from. You click Approve (or Dismiss) in one second."
       },
       {
         title: "3. Try it right now!",
-        body: "Close this tour and click 'Approve & Write to L1' on one of the waiting facts in your Approval Inbox. Watch it appear immediately in your Verified Facts notebook and sync automatically to Claude, Cursor, and Hermes."
+        body: "Close this tour and click 'Approve & Teach All My AIs' on one of the waiting facts in your Approval Inbox. Watch it appear immediately in your Verified Facts notebook and sync automatically to Claude, Cursor, and Hermes."
       }
     ];
 
     const SNIPPETS = {
       claude: () => JSON.stringify({
         mcpServers: {
-          elephant: {
+          "supremebrain-vault": {
             command: "npx",
-            args: ["@supremebrain/elephant", "mcp", "--dir", VAULT_DIR]
+            args: ["@supremebrain/vault", "mcp", "--dir", VAULT_DIR]
           }
         },
         hooks: {
@@ -1501,13 +1457,13 @@ export function renderUiHtml(vaultDir: string): string {
             matcher: "",
             hooks: [{
               type: "command",
-              command: "npx @supremebrain/elephant compile --space " + currentSpace + " --stdout claude-code"
+              command: "npx @supremebrain/vault compile --space " + currentSpace + " --stdout claude-code"
             }]
           }]
         }
       }, null, 2),
-      cursor: () => "# Sync your approved memory into Cursor / Codex (AGENTS.md)\\nnpx @supremebrain/elephant sync --space " + currentSpace,
-      hermes: () => "# Sync your approved memory into Hermes (USER.md & MEMORY.md)\\nnpx @supremebrain/elephant sync --space " + currentSpace
+      cursor: () => "# Sync your approved memory into Cursor / Codex (AGENTS.md)\\nnpx @supremebrain/vault sync --space " + currentSpace,
+      hermes: () => "# Sync your approved memory into Hermes (USER.md & MEMORY.md)\\nnpx @supremebrain/vault sync --space " + currentSpace
     };
 
     function escapeHtml(str) {
