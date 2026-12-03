@@ -6,5 +6,7 @@ dist/
 .DS_Store
 elephant-vault/
 supremebrain-vault/
+products/
+SupremeBrain-Brand-Defense-Guide.docx
 coverage/
 *.tsbuildinfo
